@@ -1,4 +1,4 @@
-extends Node2D
+extends Node3D
 class_name City
 
 signal new_selection(city: City)
@@ -8,28 +8,28 @@ signal remove_selection(city: City)
 signal mouse_entered(city: City)
 signal mouse_exited()
 
-@onready var type_visual: Node2D = %TypeVisual
+@onready var type_visual: Node3D = %TypeVisual
 @onready var label: RichTextLabel = %Label
 
+const normal_tick: int = 5
 const factory_tick_boost: int = 10
-const powerplant_tick_boost: int = 20
-const capital_tick_boost: int = 20
-const fort_defence_boost: int = 10
-const artillery_defence_boost: int = 10
+const powerplant_tick_boost: int = 10
+const capital_tick_boost: int = 15
+const fort_defence_boost: float = 15
+const artillery_defence_boost: float = 25
 
 const factory_cost: int = 500
-const powerplant_cost: int = 2500
+const powerplant_cost: int = 1500
 const fort_cost: int = 400
-const artillery_cost: int = 4000
+const artillery_cost: int = 2000
 
 const TEAM_COLORS: Dictionary = {
-	"": Color("787878"),
-	"red": Color.RED,
-	"blue": Color.BLUE,
-	"green": Color.GREEN,
+	"": Color("ffffffff"),
+	"red": Color(0.856, 0.354, 0.242, 1.0),
+	"blue": Color("24abe0ff"),
+	"green": Color(0.333, 0.546, 0.191, 1.0),
 	"yellow": Color.YELLOW,
-	"orange": Color.ORANGE,
-	"black": Color.BLACK
+	"orange": Color.ORANGE
 }
 
 enum TYPE {
@@ -49,16 +49,24 @@ var is_neighbor: bool = false
 var is_selected: bool = false
 var in_combat: bool = false
 var troops_per_tick: int = 0
-var defence_boost: int = 0
 var troops_against_city: Dictionary[String, int]
+var defence_boost: float = 1.0
 
 var data: Dictionary:
 	set(value):
 		data = value
 
-@rpc("authority", "call_local", "unreliable_ordered")
-func sync_city(team: String, type: TYPE = TYPE.default, troops: int = -1) -> void:
+@rpc("any_peer", "call_local", "reliable")
+func end_combat() -> void:
 	in_combat = false
+	troops_against_city.clear()
+
+@rpc("any_peer", "call_local", "unreliable_ordered")
+func req_sync_city() -> void:
+	pass
+
+@rpc("authority", "call_local", "reliable")
+func sync_city(team: String, type: TYPE = TYPE.default, troops: int = -1) -> void:
 	data.ownership = team
 	data.type = type
 	
@@ -66,23 +74,20 @@ func sync_city(team: String, type: TYPE = TYPE.default, troops: int = -1) -> voi
 	
 	set_type(type)
 	
-	type_visual.modulate = TEAM_COLORS[team]
+	change_color(TEAM_COLORS[team])
 	
 	if troops != -1:
 		data.troops = troops
 		troop_text_visual_goal = troops
 	
-	if team != "":
-		if !Variables.game.players[team].is_empty():
-			set_multiplayer_authority(Variables.game.players[team][0][0], true)
-	
 	if multiplayer.is_server():
 		city_manager.organize_cities_by_team.rpc()
+		city_manager.recount_troops.rpc()
 
 func set_type(type: TYPE) -> void:
 	change_visual(type)
 	
-	troops_per_tick = 0
+	troops_per_tick = normal_tick
 	
 	if data.type == TYPE.factory:
 		troops_per_tick = factory_tick_boost
@@ -110,7 +115,7 @@ func change_visual(type: TYPE) -> void:
 	
 	match type:
 		TYPE.default:
-			%Default.show()
+			pass
 		TYPE.capital:
 			%Capital.show()
 		TYPE.factory:
@@ -123,11 +128,11 @@ func change_visual(type: TYPE) -> void:
 			%Artillery.show()
 
 func handle_input(event: InputEvent, radius_select: bool) -> void:
-	if !is_multiplayer_authority():
-		return
-	
 	if data.ownership == "" or data.ownership == "spectator":
 		return
+	
+	%ClickSound.stream = AudioManager.get_next_button_click_sound()
+	%ClickSound.play()
 	
 	if event.is_action_released("select_city", true) and radius_select:
 		additional_selection.emit(self)
@@ -148,6 +153,7 @@ func handle_input(event: InputEvent, radius_select: bool) -> void:
 			additional_selection.emit(self)
 
 func set_selection() -> void:
+	InterfaceManager.shake_a_little_node3D(self, 1)
 	is_selected = true
 	%Selection.show()
 
@@ -159,25 +165,32 @@ func tick() -> void:
 	if in_combat:
 		combat_tick()
 	else:
-		data.troops += troops_per_tick
+		if data.ownership != "":
+			data.troops += troops_per_tick
+			notif_send_troops.rpc(data.troops, false)
 
 func combat_tick() -> void:
-	var attack_amount: float
-	
 	troops_against_city[data.ownership] = data.troops
 	
 	for team in troops_against_city.keys():
-		attack_amount = troops_against_city[team] * 0.5
-	attack_amount /= troops_against_city.size() + 1
-	
-	for team in troops_against_city.keys():
-		troops_against_city[team] -= 10 + round(attack_amount * (1 + (defence_boost / 100.0)))
+		var attack_amount: int = 0
+		var enemy_team := troops_against_city.duplicate(true)
+		for other_team in enemy_team.keys():
+			if other_team == team:
+				continue
+			
+			attack_amount += enemy_team[other_team] / (10 + defence_boost)
+			troops_against_city[team] -= attack_amount
+		
 		if data.ownership == team:
 			data.troops = troops_against_city[team]
 	
 	var culled_contestants: Dictionary[String, int]
 	for team in troops_against_city.keys():
 		if troops_against_city[team] <= 0:
+			if team != "":
+				pass
+				#city_manager.recount_troops.rpc_id(Variables.game.players[team][0][0])
 			continue
 		else:
 			culled_contestants[team] = troops_against_city[team]
@@ -186,26 +199,47 @@ func combat_tick() -> void:
 	
 	if troops_against_city.size() == 1:
 		for winner in troops_against_city.keys():
-			sync_city(winner, data.type, troops_against_city[winner])
+			sync_city.rpc(winner, data.type, troops_against_city[winner])
+			end_combat.rpc()
 	else:
-		_resolve_combat_label(troops_against_city)
+		_resolve_combat_label.rpc(troops_against_city)
 
-@rpc("authority", "call_local", "unreliable_ordered")
-func send_troops(send_amount: int, path: PackedInt64Array, send_all: bool) -> void:
+@rpc("authority", "call_remote", "unreliable_ordered")
+func notif_send_troops(new_amount: int, skip_anim: bool = true) -> void:
+	data.troops = new_amount
+	if skip_anim:
+		troop_text_visual_goal = new_amount
+
+@rpc("any_peer", "call_local", "unreliable_ordered")
+func req_send_troops(send_amount: int, path: PackedInt64Array, percent: bool) -> void:
+	if multiplayer.is_server():
+		send_troops(send_amount, path, percent)
+
+func send_troops(send_amount: int, path: PackedInt64Array, percent: bool) -> void:
 	var troops_to_send: int
-	if send_amount >= data.troops or send_all:
+	var fully_departing: bool = false
+	if send_amount >= data.troops and !percent:
 		troops_to_send = data.troops
-		data.troops = 0
+		fully_departing = true
+	elif percent:
+		troops_to_send = ceil(data.troops * (send_amount / 100.0))
 	else:
 		troops_to_send = send_amount
-		data.troops -= send_amount
+	
+	data.troops -= troops_to_send
 	
 	if troops_to_send == 0:
 		return
 	
-	road_manager.begin_travel(data.ownership, troops_to_send, Array(path))
-	
+	road_manager.notif_begin_travel.rpc_id(1, data.ownership, troops_to_send, Array(path))
 	troop_text_visual_goal = data.troops
+	
+	#city_manager.recount_troops.call_deferred()
+	notif_send_troops.rpc(data.troops)
+	
+	# remove ownership from a city when fully departing it.
+	if fully_departing:
+		sync_city.rpc("", data.type, 0)
 
 @rpc("any_peer", "call_local", "unreliable_ordered")
 func receieve_troops(amount: int) -> void:
@@ -216,12 +250,17 @@ func receieve_troops(amount: int) -> void:
 func begin_combat(team: String, amount: int) -> void:
 	if troops_against_city.has(team):
 		troops_against_city[team] += amount
+		
 	else:
 		troops_against_city[team] = amount
 	in_combat = true
 
+@rpc("any_peer", "call_local", "unreliable_ordered")
+func req_attempt_upgrade(type: TYPE) -> void:
+	res_attempt_upgrade.rpc(type)
+
 @rpc("authority", "call_local", "unreliable_ordered")
-func attempt_upgrade(type: TYPE) -> void:
+func res_attempt_upgrade(type: TYPE) -> void:
 	if data.type == TYPE.capital:
 		return
 	
@@ -236,6 +275,7 @@ func attempt_upgrade(type: TYPE) -> void:
 				data.troops -= powerplant_cost
 				data.type = type
 				set_type(type)
+				city_manager.update_neighbors_type(self)
 		TYPE.fort:
 			if data.troops >= fort_cost:
 				data.troops -= fort_cost
@@ -254,6 +294,7 @@ func attempt_upgrade(type: TYPE) -> void:
 func _ready() -> void:
 	%Area2D.mouse_entered.connect(
 		func():
+			InterfaceManager.shake_a_little_node3D(self, 0.5)
 			mouse_entered.emit(self)
 	)
 	%Area2D.mouse_exited.connect(
@@ -266,19 +307,17 @@ func _process(_delta: float) -> void:
 	troop_text_visual_goal = move_toward(troop_text_visual_goal, data.troops, 0.2)
 	if !in_combat:
 		%Label.clear()
-		if data.ownership == "black":
-			%Label.push_outline_color(Color.WHITE)
-		else:
-			%Label.push_outline_color(Color.BLACK)
-		%Label.push_outline_size(4)
+		%Label.push_outline_color(Color.BLACK)
+		%Label.push_outline_size(17)
 		%Label.push_color(TEAM_COLORS[data.ownership])
 		%Label.append_text(str(int(round(troop_text_visual_goal))))
 		%Label.pop_all()
 
+@rpc("authority", "call_local", "reliable")
 func _resolve_combat_label(culled_contestants: Dictionary) -> void:
 	%Label.clear()
 	%Label.push_outline_color(Color.BLACK)
-	%Label.push_outline_size(4)
+	%Label.push_outline_size(17)
 	
 	culled_contestants.sort()
 	var culled_contestants_keys: Array = culled_contestants.keys()
@@ -300,3 +339,11 @@ func _resolve_combat_label(culled_contestants: Dictionary) -> void:
 				%Label.append_text(contestants + ": " + str(culled_contestants[contestants]))
 	
 	%Label.pop_all()
+
+func change_color(color: Color) -> void:
+	for child in %TypeVisual.get_children():
+		if child is Node3D:
+			var shader: StandardMaterial3D = (child.get_child(0) as MeshInstance3D).material_override
+			shader.albedo_color = color
+	
+	%Planet.get_surface_override_material(0).albedo_color = color

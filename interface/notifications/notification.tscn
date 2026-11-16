@@ -1,0 +1,115 @@
+[gd_scene format=3 uid="uid://bx8321n4ml48b"]
+
+[ext_resource type="Script" uid="uid://6o8j2lui0h53" path="res://interface/notifications/notification.gd" id="1_na3x3"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_caa5v"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(1, 1, 1, 0.58431375)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d01tj"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_na3x3"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(1, 1, 1, 0.6)
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="LabelSettings" id="LabelSettings_na3x3"]
+font_size = 21
+font_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_caa5v"]
+font_color = Color(0, 0, 0, 1)
+
+[node name="Notification" type="Control" unique_id=357134853]
+custom_minimum_size = Vector2(300, 100)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_na3x3")
+title_text = "This is a title"
+content_text = "This is the notifications content!!!!"
+
+[node name="ContentContainer" type="Control" parent="." unique_id=1934797239]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+
+[node name="MarginContainer" type="MarginContainer" parent="ContentContainer" unique_id=353982093]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="PanelContainer" type="PanelContainer" parent="ContentContainer/MarginContainer" unique_id=231175918]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ContentContainer/MarginContainer" unique_id=159541851]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="ProgressBar" type="ProgressBar" parent="ContentContainer/MarginContainer/VBoxContainer" unique_id=1907756410]
+unique_name_in_owner = true
+custom_maximum_size = Vector2(-1, 2)
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_styles/background = SubResource("StyleBoxFlat_caa5v")
+theme_override_styles/fill = SubResource("StyleBoxFlat_d01tj")
+show_percentage = false
+
+[node name="PanelContainer" type="PanelContainer" parent="ContentContainer/MarginContainer/VBoxContainer" unique_id=373480287]
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_na3x3")
+
+[node name="Title" type="Label" parent="ContentContainer/MarginContainer/VBoxContainer/PanelContainer" unique_id=484055630]
+unique_name_in_owner = true
+layout_mode = 2
+text = "This is a title"
+label_settings = SubResource("LabelSettings_na3x3")
+horizontal_alignment = 1
+
+[node name="MarginContainer" type="MarginContainer" parent="ContentContainer/MarginContainer/VBoxContainer" unique_id=1444169609]
+layout_mode = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="Content" type="Label" parent="ContentContainer/MarginContainer/VBoxContainer/MarginContainer" unique_id=20596628]
+unique_name_in_owner = true
+layout_mode = 2
+text = "This is the notifications content!!!!"
+label_settings = SubResource("LabelSettings_caa5v")

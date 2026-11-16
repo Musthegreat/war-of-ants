@@ -8,7 +8,6 @@ var peer: MultiplayerPeer
 
 const testing_ip: String = "127.0.0.1" # good to go!
 const testing_port: int = 62334
-const LOBBY_SECRET: String = "12239322"
 
 var max_peers: int = 9
 var lobby_id: int
@@ -16,13 +15,35 @@ var lobby_id: int
 func _ready() -> void:
 	Steam.lobby_joined.connect(_on_lobby_joined)
 	Steam.lobby_created.connect(_on_lobby_created)
+	Steam.join_requested.connect(
+		func(new_lobby_id: int, _steam_id: int):
+			print("join requested")
+			%GameMenu.show()
+			%MainMenu.hide()
+			steam_join(new_lobby_id)
+			%Loading.show()
+	)
+	
+	var args := OS.get_cmdline_args()
+	for arg in args.size():
+		if args[arg] == "+connect_lobby":
+			print("from close join request!")
+			%GameMenu.show()
+			%MainMenu.hide()
+			steam_join(str_to_var(args[arg + 1]))
+			%Loading.show()
 	
 	multiplayer.peer_connected.connect(_joined_game)
+	multiplayer.peer_disconnected.connect(main.announce_loss.rpc)
 	
 	tick.timeout.connect(
 		func():
 			if multiplayer.is_server():
-				_sync_tick.rpc()
+				main.city_manager.city_tick()
+			if Variables.move_counter > 0:
+				Variables.move_counter -= 1
+				%GameMenu.update_move_count_bar()
+			Variables.game_time += 1
 	)
 	%GameMenu.game_started.connect(_start_game)
 
@@ -33,13 +54,19 @@ func _joined_game(peer_id: int) -> void:
 		_sync_map_template.rpc_id(peer_id, Variables.game.map.cities)
 		
 		# resolve and send all players new teams
-		if !Variables.game.has_game_started:
+		if !Variables.game.is_game_running:
 			print("assigning new player to team")
-			Variables.game.assign_player_to_team(peer_id)
+			if peer is SteamMultiplayerPeer:
+				Variables.game.assign_player_to_team(peer_id, peer.get_steam_id_for_peer_id(peer_id))
+			else:
+				Variables.game.assign_player_to_team(peer_id, 0)
 			%GameMenu.show_start_game_button()
 		else:
 			print("adding spectator")
-			Variables.game.spectators.append([peer_id, -1])
+			if peer is SteamMultiplayerPeer:
+				Variables.game.spectators.append([peer_id, peer.get_steam_id_for_peer_id(peer_id)])
+			else:
+				Variables.game.spectators.append([peer_id, 0])
 		
 		Variables.my_team = Variables.game.find_players_team(multiplayer.get_unique_id())
 		_sync_teams.rpc(Variables.game.players)
@@ -60,18 +87,25 @@ func _start_game() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _start_game_notification() -> void:
-	if multiplayer.is_server():
-		tick.start()
-		Variables.game.has_game_started = true
+	tick.start()
 	
-	Variables.game.has_game_started = true
+	Variables.game.is_game_running = true
 	
 	%GameMenu.change_team_color(Variables.my_team)
+	%GameMenu.start_game()
 
 @rpc("authority", "call_local", "reliable")
-func _sync_tick() -> void:
-	main.city_manager.city_tick()
-	%GameMenu.update_player_board()
+func _end_game_notification(winner_id: int) -> void:
+	main.update_stats(winner_id)
+	
+	%GameOver.show_with_stats(winner_id)
+	%GameMenu.hide()
+	%UpgradePopup.hide()
+	
+	Variables.game = Game.new()
+	Variables.game_time = 0
+	
+	tick.stop()
 
 @rpc("authority", "call_remote", "reliable")
 func _sync_teams(players: Dictionary) -> void:
@@ -89,6 +123,8 @@ func _sync_map_template(cities: Array) -> void:
 	new_map.cities = cities
 	Variables.game.map = new_map
 	main.build_map()
+	
+	%Loading.hide()
 
 #region Boilerplate
 func host() -> void:
@@ -97,7 +133,7 @@ func host() -> void:
 	print(error_string(err))
 	
 	multiplayer.multiplayer_peer = peer
-	Variables.game.assign_player_to_team(1)
+	Variables.game.assign_player_to_team(1, Steam.getSteamID())
 
 func join() -> void:
 	peer = ENetMultiplayerPeer.new()
@@ -110,6 +146,7 @@ func steam_host() -> void:
 	Steam.createLobby(Steam.LOBBY_TYPE_PUBLIC, max_peers)
 
 func steam_join(_lobby_id) -> void:
+	lobby_id = _lobby_id
 	Steam.joinLobby(int(_lobby_id))
 
 func _on_lobby_created(_connect: int, _lobby_id: int):
@@ -121,6 +158,8 @@ func _on_lobby_created(_connect: int, _lobby_id: int):
 		print("Create lobby id:", str(lobby_id))
 	else:
 		print("Error on create lobby!")
+	
+	Steam.activateGameOverlayInviteDialog(lobby_id)
 
 func _on_lobby_joined(lobby: int, _permissions: int, _locked: bool, response: int):
 	print("_on_lobby_joined")
@@ -152,7 +191,7 @@ func create_socket():
 	#peer.set_config(SteamPeerConfig.NETWORKING_CONFIG_SEND_BUFFER_SIZE, 524288)
 	peer.create_host(0)
 	multiplayer.set_multiplayer_peer(peer)
-	Variables.game.assign_player_to_team(1)
+	Variables.game.assign_player_to_team(1, Steam.getSteamID())
 
 func connect_socket(steam_id: int):
 	print("connect_socket")

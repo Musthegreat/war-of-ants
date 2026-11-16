@@ -1,30 +1,35 @@
 [gd_scene format=3 uid="uid://darqwm76he5cd"]
 
 [ext_resource type="Script" uid="uid://tvyuk01ikio4" path="res://objects/road/road.gd" id="1_kax6q"]
+[ext_resource type="Shader" uid="uid://brva2uybvmj1x" path="res://interface/shaders/road.gdshader" id="2_dbs47"]
 
-[sub_resource type="Curve2D" id="Curve2D_kax6q"]
+[sub_resource type="Curve3D" id="Curve3D_kax6q"]
 resource_local_to_scene = true
 
-[sub_resource type="Gradient" id="Gradient_kax6q"]
-interpolation_mode = 1
-offsets = PackedFloat32Array(0, 0.30394736, 0.69690263)
-colors = PackedColorArray(0.6, 0.6, 0.6, 0.83137256, 0.47, 0.47, 0.47, 0.9882353, 0.64, 0.64, 0.64, 0.78431374)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kax6q"]
+render_priority = 0
+shader = ExtResource("2_dbs47")
 
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_kax6q"]
-gradient = SubResource("Gradient_kax6q")
-fill_from = Vector2(0, 1)
-fill_to = Vector2(0, 0)
-repeat = 1
+[sub_resource type="CylinderMesh" id="CylinderMesh_dbs47"]
+resource_local_to_scene = true
+top_radius = 0.1
+bottom_radius = 0.1
+radial_segments = 8
+cap_top = false
+cap_bottom = false
 
-[node name="Road" type="Node2D" unique_id=23475101]
-z_index = -1
+[node name="Road" type="Node3D" unique_id=1057397054]
 script = ExtResource("1_kax6q")
 
-[node name="Path3D" type="Path2D" parent="." unique_id=222513787]
+[node name="Path3D" type="Path3D" parent="." unique_id=859633107]
 unique_name_in_owner = true
-curve = SubResource("Curve2D_kax6q")
+top_level = true
+curve = SubResource("Curve3D_kax6q")
+debug_custom_color = Color(1, 0, 0, 1)
 
-[node name="Line2D" type="Line2D" parent="." unique_id=1452892353]
+[node name="Line" type="MeshInstance3D" parent="." unique_id=1262546991]
 unique_name_in_owner = true
-texture = SubResource("GradientTexture2D_kax6q")
-texture_mode = 1
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+material_override = SubResource("ShaderMaterial_kax6q")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_dbs47")

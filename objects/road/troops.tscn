@@ -2,49 +2,39 @@
 
 [ext_resource type="Script" uid="uid://beftu35b7ebob" path="res://objects/road/troops.gd" id="1_sxv73"]
 
-[sub_resource type="SphereMesh" id="SphereMesh_sxv73"]
-radius = 10.0
-height = 20.0
-
-[sub_resource type="TextMesh" id="TextMesh_pra6k"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pra6k"]
 resource_local_to_scene = true
-text = "300"
-font_size = 11
-pixel_size = 0.1
+transparency = 1
+cull_mode = 1
+albedo_color = Color(1, 1, 1, 0.5058824)
 
-[sub_resource type="Gradient" id="Gradient_sxv73"]
-offsets = PackedFloat32Array(0)
-colors = PackedColorArray(1, 1, 1, 1)
+[sub_resource type="SphereMesh" id="SphereMesh_pra6k"]
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_e2g3q"]
-gradient = SubResource("Gradient_sxv73")
+[sub_resource type="SphereShape3D" id="SphereShape3D_pra6k"]
+radius = 0.1
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_pra6k"]
-radius = 2.0
-
-[node name="PathFollow2D" type="PathFollow2D" unique_id=1089230958]
-z_index = 1
-rotates = false
+[node name="PathFollow2D" type="PathFollow3D" unique_id=1304772355 groups=["troops"]]
 loop = false
 script = ExtResource("1_sxv73")
 
-[node name="MeshInstance2D" type="MeshInstance2D" parent="." unique_id=1817857376]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=77329323]
 unique_name_in_owner = true
-self_modulate = Color(1, 1, 1, 0.42352942)
-scale = Vector2(0.1, 0.1)
-mesh = SubResource("SphereMesh_sxv73")
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_pra6k")
+mesh = SubResource("SphereMesh_pra6k")
 
-[node name="TextMesh" type="MeshInstance2D" parent="." unique_id=1393103715]
+[node name="Label3D" type="Label3D" parent="." unique_id=1100917376]
 unique_name_in_owner = true
-position = Vector2(0, -2)
-scale = Vector2(1, -1)
-mesh = SubResource("TextMesh_pra6k")
-texture = SubResource("GradientTexture1D_e2g3q")
+sorting_offset = 2.0
+pixel_size = 0.002
+billboard = 1
+no_depth_test = true
+text = "300"
+outline_size = 0
 
-[node name="Area2D" type="Area2D" parent="." unique_id=385750025]
-unique_name_in_owner = true
+[node name="Area3D" type="Area3D" parent="." unique_id=1956993238]
 collision_layer = 2
 collision_mask = 2
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1760950918]
-shape = SubResource("CircleShape2D_pra6k")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=1477877265]
+shape = SubResource("SphereShape3D_pra6k")

@@ -28,13 +28,13 @@ static func resolve_settings(map_size: SIZE, city_connection_amount: CONNECTIONS
 	var spawn_amount: float
 	match map_size:
 		SIZE.small:
-			grid_size = 12
+			grid_size = 7
 		SIZE.medium:
-			grid_size = 16
+			grid_size = 12
 		SIZE.large:
-			grid_size = 22
+			grid_size = 16
 		SIZE.x_large:
-			grid_size = 32
+			grid_size = 22
 	
 	match city_spawn_amount:
 		AMOUNT.min:
@@ -82,7 +82,7 @@ static func generate_map(map_size: SIZE, city_connection_amount: CONNECTIONS, ci
 			if chance > spawn_amount:
 				var new_city := Map.new_city()
 				new_city.position = Vector2(x, y)
-				new_city.jitter = Vector2(randf_range(0.2, 0.8), randf_range(0.2, 0.8))
+				new_city.jitter = Vector2(randf_range(-0.1, 0.1), randf_range(-0.1, 0.1))
 				
 				row[y] = new_city
 			else:
@@ -121,7 +121,7 @@ static func generate_map(map_size: SIZE, city_connection_amount: CONNECTIONS, ci
 						if temp_map[row][column].connections_to.size() + temp_map[row][column].connections_from.size() < connection_amount:
 							temp_map[row][column].connections_to.append(temp_map[index.x][index.y].uid)
 							temp_map[index.x][index.y].connections_from.append(temp_map[row][column].uid)
-							
+							 
 							search_complete = true
 				
 				search_distance += 1

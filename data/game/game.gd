@@ -1,19 +1,18 @@
 extends Resource
 class_name Game
 
-var has_game_started: bool = false
+var is_game_running: bool = false
 
-var map: Map
+var map := Map.new()
 var players_required: int = 2
 var players: Dictionary = {
 	"red": [],
 	"blue": [],
 	"green": [],
 	"yellow": [],
-	"orange": [],
-	"black": []
+	"orange": []
 }
-
+var max_order_amount: int = 3
 var spectators: Array
 
 func assign_player_to_team(peer_id: int, steam_id: int = -1) -> void:
@@ -56,3 +55,11 @@ func find_players_team(peer_id: int) -> String:
 			if player[0] == peer_id:
 				return team
 	return ""
+
+func get_last_remaining_player() -> Array:
+	for team in players.keys():
+		if players[team].size() == 0:
+			continue
+		else:
+			return players[team]
+	return []

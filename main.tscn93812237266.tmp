@@ -1,0 +1,326 @@
+[gd_scene format=3 uid="uid://bpmy6k2jxqm5g"]
+
+[ext_resource type="Script" uid="uid://mrm321knsaaj" path="res://main.gd" id="1_ig7tw"]
+[ext_resource type="Script" uid="uid://dm7el1hi7u5rl" path="res://network.gd" id="2_0xm2m"]
+[ext_resource type="PackedScene" uid="uid://dvmwq1rxtdl0l" path="res://interface/main-menu/main_menu.tscn" id="4_1bvp3"]
+[ext_resource type="Script" uid="uid://bq1fp6iil3aes" path="res://managers/input_manager.gd" id="4_5vw27"]
+[ext_resource type="Script" uid="uid://c27c4sjynac80" path="res://managers/city_manager.gd" id="4_7mycd"]
+[ext_resource type="Script" uid="uid://bwm01etujdshp" path="res://objects/camera/pop_out_cam.gd" id="4_074og"]
+[ext_resource type="Script" uid="uid://cd5adllfrgw0e" path="res://managers/road_manager.gd" id="4_kek77"]
+[ext_resource type="PackedScene" uid="uid://gg2maf1v7g0c" path="res://interface/game-menu/game_menu.tscn" id="5_272bh"]
+[ext_resource type="PackedScene" uid="uid://boevushupoc56" path="res://interface/upgrade-popup/upgrade_popup.tscn" id="7_4c57u"]
+[ext_resource type="Shader" uid="uid://ch3whxws1vp0o" path="res://interface/shaders/outline_visual.gdshader" id="7_efxa6"]
+[ext_resource type="Script" uid="uid://s4eppbvr65fu" path="res://canvas_layer.gd" id="8_cegan"]
+[ext_resource type="PackedScene" uid="uid://c8ld7hgm7a13s" path="res://interface/game-over/game_over.tscn" id="10_dg77c"]
+[ext_resource type="Shader" uid="uid://bkqcc6u8aqick" path="res://interface/shaders/film_grain.gdshader" id="11_cegan"]
+[ext_resource type="PackedScene" uid="uid://d0x5ko5ta5ywa" path="res://interface/settings-menu/settings_menu.tscn" id="12_2cqfq"]
+[ext_resource type="PackedScene" uid="uid://bx8321n4ml48b" path="res://interface/notifications/notification.tscn" id="13_ycdy4"]
+[ext_resource type="Texture2D" uid="uid://bkmw5db5sseu7" path="res://interface/icons/Sun.png" id="17_074og"]
+[ext_resource type="Shader" uid="uid://cyr5vroqxcfqj" path="res://interface/shaders/stars.gdshader" id="17_cegan"]
+[ext_resource type="Script" uid="uid://c0vgus7hmei72" path="res://interface/tweened_classes/tweened_button.gd" id="18_cegan"]
+[ext_resource type="Shader" uid="uid://tepvce17nav3" path="res://interface/shaders/lens_flair.gdshader" id="19_cegan"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yaehf"]
+shader = ExtResource("17_cegan")
+shader_parameter/stars_threshold = 11.365
+shader_parameter/stars_exposure = 200.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_514xh"]
+shader = ExtResource("19_cegan")
+shader_parameter/tex_size = Vector2(1152, 648)
+shader_parameter/glare_count = 16
+shader_parameter/glare_step_size = 1.885
+shader_parameter/glare_strength = 0.90999997965968
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_efxa6"]
+shader = ExtResource("7_efxa6")
+shader_parameter/radius = 0.4
+shader_parameter/border_width = 0.005
+shader_parameter/dash_length = 0.032
+shader_parameter/dash_gap = 0.02
+shader_parameter/speed = 0.02
+shader_parameter/border_color = Color(1, 1, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_qb46y"]
+size = Vector2(2.5, 2.5)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_7mycd"]
+radius = 1.0
+
+[sub_resource type="Gradient" id="Gradient_ycdy4"]
+offsets = PackedFloat32Array(0, 0.16840278, 0.38368055, 0.5989583, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.86849993, 0.9, 0.837, 0.84313726, 0.68, 0.612, 0.6482667, 0.48235294, 0.4176, 0.48, 0.4176, 0.39215687, 0.4176, 0.48, 0.4176, 0.4745098)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_ycdy4"]
+gradient = SubResource("Gradient_ycdy4")
+width = 110
+fill = 1
+fill_from = Vector2(1, 0)
+fill_to = Vector2(0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_pra6k"]
+font_size = 12
+font_color = Color(1, 1, 1, 0.1764706)
+
+[sub_resource type="Gradient" id="Gradient_getpj"]
+offsets = PackedFloat32Array(0, 0.9918567)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_82xsv"]
+noise_type = 0
+frequency = 1.0
+fractal_type = 0
+domain_warp_enabled = true
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_cegan"]
+width = 709
+noise = SubResource("FastNoiseLite_82xsv")
+color_ramp = SubResource("Gradient_getpj")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_82xsv"]
+shader = ExtResource("11_cegan")
+shader_parameter/grain_amount = 0.02999999932944
+shader_parameter/noise = SubResource("NoiseTexture2D_cegan")
+
+[sub_resource type="Shader" id="Shader_074og"]
+code = "shader_type canvas_item;
+
+uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_nearest;
+
+uniform float alpha_decay = 0.0;
+
+void vertex() {
+	// Called for every vertex the material is visible on.
+}
+
+void fragment() {
+	vec4 color = texture(screen_texture, UV);
+	COLOR = vec4(1.0 - color.rgb, color.a * alpha_decay);
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_qb46y"]
+shader = SubResource("Shader_074og")
+shader_parameter/alpha_decay = 0.0
+
+[node name="main" type="Node3D" unique_id=1911368150]
+script = ExtResource("1_ig7tw")
+
+[node name="BackgroundEffects" type="CanvasLayer" parent="." unique_id=140948976]
+layer = -1
+
+[node name="Stars" type="ColorRect" parent="BackgroundEffects" unique_id=1422527052]
+z_as_relative = false
+material = SubResource("ShaderMaterial_yaehf")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="Flair" type="ColorRect" parent="BackgroundEffects" unique_id=16333958]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_514xh")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="network" type="Node" parent="." unique_id=908616760]
+script = ExtResource("2_0xm2m")
+
+[node name="tick" type="Timer" parent="network" unique_id=436246217]
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=780697456]
+
+[node name="AudioListener3D" type="AudioListener3D" parent="Camera3D" unique_id=1489301881]
+
+[node name="MapCamera2D" type="Camera2D" parent="." unique_id=983824118]
+position = Vector2(1202, 675)
+script = ExtResource("4_074og")
+zoom_max = 1.5
+zoom_keyboard = false
+pan_margin = 0.0
+
+[node name="AudioListener2D" type="AudioListener2D" parent="MapCamera2D" unique_id=488163360]
+
+[node name="CityManager" type="Node2D" parent="." unique_id=1536342810]
+script = ExtResource("4_7mycd")
+
+[node name="RoadManager" type="Node2D" parent="." unique_id=1009328914]
+script = ExtResource("4_kek77")
+
+[node name="InputManager" type="Node2D" parent="." unique_id=1938781221]
+script = ExtResource("4_5vw27")
+
+[node name="SelectionContainer" type="Node2D" parent="InputManager" unique_id=1160325084]
+unique_name_in_owner = true
+
+[node name="OutlineVisual" type="MeshInstance2D" parent="InputManager/SelectionContainer" unique_id=2132789099]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_efxa6")
+mesh = SubResource("QuadMesh_qb46y")
+
+[node name="CircleSelect" type="ShapeCast2D" parent="InputManager/SelectionContainer" unique_id=1850512364]
+unique_name_in_owner = true
+shape = SubResource("CircleShape2D_7mycd")
+target_position = Vector2(0, 0)
+max_results = 157
+collide_with_areas = true
+collide_with_bodies = false
+
+[node name="HoverVisual" type="Node2D" parent="InputManager" unique_id=1160120101]
+unique_name_in_owner = true
+visible = false
+position = Vector2(-35, -36)
+
+[node name="Selection" type="Polygon2D" parent="InputManager/HoverVisual" unique_id=1532617508]
+position = Vector2(-2, -3)
+color = Color(1, 1, 1, 0.49411765)
+invert_enabled = true
+invert_border = 3.0
+polygon = PackedVector2Array(-8.006529, -5.026104, 80.99348, -5.026104, 80.99348, 83.97391, -8.006529, 83.97391)
+
+[node name="InterfaceLayer" type="CanvasLayer" parent="." unique_id=913380866]
+script = ExtResource("8_cegan")
+
+[node name="Sunlight" type="TextureRect" parent="InterfaceLayer" unique_id=892958270]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.26666668)
+texture_filter = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_ycdy4")
+
+[node name="MarginContainer" type="MarginContainer" parent="InterfaceLayer" unique_id=876870962]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="GameMenu" parent="InterfaceLayer/MarginContainer" unique_id=1296059024 instance=ExtResource("5_272bh")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="MainMenu" parent="InterfaceLayer/MarginContainer" unique_id=271386448 instance=ExtResource("4_1bvp3")]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+
+[node name="GameOver" parent="InterfaceLayer/MarginContainer" unique_id=1875227503 instance=ExtResource("10_dg77c")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="UpgradePopup" parent="InterfaceLayer/MarginContainer" unique_id=642045077 instance=ExtResource("7_4c57u")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="SettingsMenu" parent="InterfaceLayer/MarginContainer" unique_id=1130391688 instance=ExtResource("12_2cqfq")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 0
+mouse_force_pass_scroll_events = false
+
+[node name="Loading" type="Control" parent="InterfaceLayer/MarginContainer" unique_id=116679730]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="InterfaceLayer/MarginContainer/Loading" unique_id=6558193]
+custom_minimum_size = Vector2(150, 50)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -31.0
+offset_top = -11.5
+offset_right = 31.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Label" type="Label" parent="InterfaceLayer/MarginContainer/Loading/PanelContainer" unique_id=1615744912]
+layout_mode = 2
+text = "Loading"
+horizontal_alignment = 1
+
+[node name="Notifications" type="Control" parent="InterfaceLayer/MarginContainer" unique_id=435807710]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StatsUpdated" parent="InterfaceLayer/MarginContainer/Notifications" unique_id=357134853 instance=ExtResource("13_ycdy4")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_bottom = 0.0
+offset_left = -300.0
+offset_bottom = 100.0
+grow_horizontal = 0
+grow_vertical = 1
+title_text = "Stats Updated"
+content_text = "Your games score has been saved."
+
+[node name="SettingsButton" type="Button" parent="InterfaceLayer/MarginContainer" unique_id=830066760]
+unique_name_in_owner = true
+z_index = 1
+custom_minimum_size = Vector2(50, 50)
+custom_maximum_size = Vector2(50, 50)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 8
+icon = ExtResource("17_074og")
+flat = true
+expand_icon = true
+script = ExtResource("18_cegan")
+metadata/_custom_type_script = "uid://c0vgus7hmei72"
+
+[node name="VersionLabel" type="Label" parent="InterfaceLayer" unique_id=1789000053]
+visible = false
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -40.0
+offset_top = -22.0
+grow_horizontal = 0
+grow_vertical = 0
+label_settings = SubResource("LabelSettings_pra6k")
+
+[node name="ForegroundEffects" type="CanvasLayer" parent="." unique_id=1002893315]
+layer = 2
+
+[node name="FilmGrain" type="ColorRect" parent="ForegroundEffects" unique_id=2123116561]
+material = SubResource("ShaderMaterial_82xsv")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Invert" type="ColorRect" parent="ForegroundEffects" unique_id=1654504725]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_qb46y")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

@@ -12,44 +12,73 @@ var leaderboard_handles: Dictionary[StringName, int] = {
 func _ready() -> void:
 	Steam.findLeaderboard("Wins Leaderboard")
 	
-	%Screens.tab_changed.connect(
-		func(tab: int):
-			if tab != 3:
-				return
-			
-			_refresh_leaderboard()
-	)
-	
 	back.pressed.connect(
 		func():
 			%Screens.current_tab = 0
 	)
 	
-	Steam.avatar_loaded.connect(_on_avatar_loaded)
 	Steam.leaderboard_find_result.connect(_on_leaderboard_find_result)
-	Steam.leaderboard_score_uploaded.connect(_on_leaderboard_score_uploaded)
 	Steam.leaderboard_scores_downloaded.connect(_on_leaderboard_scores_downloaded)
-
-func _refresh_leaderboard() -> void:
-	pass
-
-func _on_avatar_loaded(avatar_id: int, size: int, data: Array) -> void:
-	pass
+	
+	%ScoreList.item_clicked.connect(
+		func(index: int, _at_position: Vector2, _mouse_button_index: int):
+			Steam.activateGameOverlayToUser("stats", leaderboard_wins_last[index]["steam_id"])
+	)
 
 func _on_leaderboard_find_result(leaderboard_handle: int, found: int) -> void:
 	if found != 1:
 		print("Leaderboard handle could not be found: ", found)
 		return
 	
-	current_handle = leaderboard_handle
-	 
-	var api_name: String = Steam.getLeaderboardName(leaderboard_handle)
-	leaderboard_handles[api_name] = current_handle
+	Variables.wins_leaderboard_handle = leaderboard_handle
 	
-	print("Leaderboard %s handle found: %s" % [api_name, current_handle])
+	Steam.downloadLeaderboardEntries(0, 100, 0, leaderboard_handle)
 
-func _on_leaderboard_score_uploaded(success: bool, this_handle: int, this_score: Dictionary) -> void:
-	pass
+var leaderboard_wins_last: Array
+func _on_leaderboard_scores_downloaded(_message: String, _leaderboard_handle: int, leaderboard_entries: Array) -> void:
+	%ScoreList.clear()
+	
+	leaderboard_entries.sort_custom(sort_by_rank)
+	
+	leaderboard_wins_last = leaderboard_entries
+	
+	for entry in leaderboard_entries:
+		%ScoreList.add_item(
+			"#" + str(entry["global_rank"]) + " " + Steam.getFriendPersonaName(entry["steam_id"]) + " - " + str(entry["score"]) + " wins",
+			get_avatar(entry["steam_id"]), 
+			false
+		)
 
-func _on_leaderboard_scores_downloaded(message: String, leaderboard_handle: int, leaderboard_entries: Array) -> void:
-	pass
+func sort_by_rank(a, b) -> bool:
+	if a["global_rank"] < b["global_rank"]:
+		return true
+	return false
+
+func get_avatar(steam_id: int) -> Texture2D:
+	var avatar_id := Steam.getMediumFriendAvatar(steam_id)
+	var avatar_size = Steam.getImageSize(avatar_id)
+	var image := Image.create_from_data(avatar_size["width"], avatar_size["height"], false, Image.FORMAT_RGBA8, Steam.getImageRGBA(avatar_id)["buffer"])
+	var avatar := ImageTexture.create_from_image(image)
+	avatar.set_size_override(Vector2i(32, 32))
+	return avatar
+
+#public static Texture2D GetAvatar(CSteamID id)
+#{
+	 #// See docs for when this is valid. Also for other sizes.
+	 #int avatar_id = SteamFriends.GetMediumFriendAvatar(id);
+	 #Texture2D avatar = null;
+	 #if (!SteamUtils.GetImageSize(avatar_id, out uint width, out uint height)
+				#&& width > 0
+				#&& height > 0)
+	 #{
+		  #var image = new byte[width * height * 4];
+		  #SteamUtils.GetImageRGBA(avatar_id, image, (int)(width * height * 4));
+		  #avatar = new Texture2D((int)width, (int)height, TextureFormat.RGBA32, false, true);
+		  #avatar.LoadRawTextureData(image);
+		  #// Unity expects texture data to start from "bottom", so avatar
+		  #// will be upside down. You could change the pixels here to fix it.
+#
+		  #avatar.Apply();
+	 #}
+	 #return avatar;
+#}

@@ -2,55 +2,24 @@
 
 [ext_resource type="Script" uid="uid://by6l6sh8xcqlt" path="res://interface/main-menu/main_menu.gd" id="1_qp5ud"]
 [ext_resource type="Script" uid="uid://bgt0wra30fl3h" path="res://interface/stats-list/stats_list.gd" id="2_1mlly"]
+[ext_resource type="Script" uid="uid://c0vgus7hmei72" path="res://interface/tweened_classes/tweened_button.gd" id="3_kbbj6"]
 [ext_resource type="Script" uid="uid://cjkpfuo8s2j1s" path="res://interface/main-menu/leaderboard/leaderboard.gd" id="3_u33xj"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_qp5ud"]
 font_size = 20
+font_color = Color(0, 0, 0, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_kbbj6"]
 font_size = 12
+font_color = Color(0, 0, 0, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_u33xj"]
 font_size = 20
+font_color = Color(0, 0, 0, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_1mlly"]
 font_size = 20
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1mlly"]
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 4.0
-bg_color = Color(0, 0, 0, 0.6)
-border_width_left = 1
-border_width_right = 1
-border_color = Color(0.175, 0.175, 0.175, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kbbj6"]
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 4.0
-bg_color = Color(0, 0, 0, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_u33xj"]
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 4.0
-bg_color = Color(0.32, 0.32, 0.32, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
+font_color = Color(0, 0, 0, 1)
 
 [node name="MainMenu" type="Control" unique_id=271386448]
 layout_mode = 3
@@ -63,10 +32,12 @@ script = ExtResource("1_qp5ud")
 
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=758223467]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -175.0
+offset_right = 400.0
+offset_bottom = 175.0
 grow_vertical = 2
 
 [node name="Screens" type="TabContainer" parent="CenterContainer" unique_id=1816189621]
@@ -100,7 +71,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(1, 1)
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Welcome Back [User]"
+text = "whats up [User]"
 label_settings = SubResource("LabelSettings_qp5ud")
 autowrap_mode = 3
 
@@ -133,27 +104,40 @@ text = "1233130 players online"
 label_settings = SubResource("LabelSettings_kbbj6")
 autowrap_mode = 3
 
-[node name="QuickPlay" type="Button" parent="CenterContainer/Screens/Start/VBoxContainer" unique_id=2025459532]
+[node name="Leaderboard" type="Button" parent="CenterContainer/Screens/Start/VBoxContainer" unique_id=1706636726]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Leaderboards"
+script = ExtResource("3_kbbj6")
+metadata/_custom_type_script = "uid://c0vgus7hmei72"
+
+[node name="QuickPlay" type="Button" parent="CenterContainer/Screens/Start/VBoxContainer" unique_id=1607652865]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "QuickPlay"
+script = ExtResource("3_kbbj6")
+metadata/_custom_type_script = "uid://c0vgus7hmei72"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/Screens/Start/VBoxContainer" unique_id=1206896355]
 layout_mode = 2
 size_flags_vertical = 8
 
-[node name="CreateLobby" type="Button" parent="CenterContainer/Screens/Start/VBoxContainer/HBoxContainer" unique_id=253712962]
+[node name="CreateLobby" type="Button" parent="CenterContainer/Screens/Start/VBoxContainer/HBoxContainer" unique_id=2074582920]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Create Lobby"
+script = ExtResource("3_kbbj6")
+metadata/_custom_type_script = "uid://c0vgus7hmei72"
 
-[node name="JoinLobby" type="Button" parent="CenterContainer/Screens/Start/VBoxContainer/HBoxContainer" unique_id=196349916]
+[node name="JoinLobby" type="Button" parent="CenterContainer/Screens/Start/VBoxContainer/HBoxContainer" unique_id=1523999085]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Join Lobby"
+script = ExtResource("3_kbbj6")
+metadata/_custom_type_script = "uid://c0vgus7hmei72"
 
 [node name="LobbySearch" type="MarginContainer" parent="CenterContainer/Screens" unique_id=2114722872]
 visible = false
@@ -175,11 +159,13 @@ label_settings = SubResource("LabelSettings_u33xj")
 [node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/Screens/LobbySearch/VBoxContainer" unique_id=1163348084]
 layout_mode = 2
 
-[node name="Refresh" type="Button" parent="CenterContainer/Screens/LobbySearch/VBoxContainer/HBoxContainer" unique_id=166866737]
+[node name="Refresh" type="Button" parent="CenterContainer/Screens/LobbySearch/VBoxContainer/HBoxContainer" unique_id=2031709738]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Refresh"
+script = ExtResource("3_kbbj6")
+metadata/_custom_type_script = "uid://c0vgus7hmei72"
 
 [node name="ScrollContainer" type="ScrollContainer" parent="CenterContainer/Screens/LobbySearch/VBoxContainer" unique_id=1163802255]
 layout_mode = 2
@@ -191,10 +177,12 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="SearchBack" type="Button" parent="CenterContainer/Screens/LobbySearch/VBoxContainer" unique_id=39229803]
+[node name="SearchBack" type="Button" parent="CenterContainer/Screens/LobbySearch/VBoxContainer" unique_id=1475009948]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Back"
+script = ExtResource("3_kbbj6")
+metadata/_custom_type_script = "uid://c0vgus7hmei72"
 
 [node name="LobbyCreator" type="MarginContainer" parent="CenterContainer/Screens" unique_id=2084106358]
 visible = false
@@ -233,9 +221,6 @@ text = "Map Size"
 [node name="MapSize" type="TabBar" parent="CenterContainer/Screens/LobbyCreator/VBoxContainer" unique_id=1627532307]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_styles/tab_unselected = SubResource("StyleBoxFlat_1mlly")
-theme_override_styles/tab_hovered = SubResource("StyleBoxFlat_kbbj6")
-theme_override_styles/tab_selected = SubResource("StyleBoxFlat_u33xj")
 current_tab = 0
 tab_count = 4
 tab_0/title = "Small"
@@ -250,9 +235,6 @@ text = "Amount of Cities"
 [node name="CityAmount" type="TabBar" parent="CenterContainer/Screens/LobbyCreator/VBoxContainer" unique_id=1536038942]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_styles/tab_unselected = SubResource("StyleBoxFlat_1mlly")
-theme_override_styles/tab_hovered = SubResource("StyleBoxFlat_kbbj6")
-theme_override_styles/tab_selected = SubResource("StyleBoxFlat_u33xj")
 current_tab = 0
 tab_count = 4
 tab_0/title = "Minimum"
@@ -267,9 +249,6 @@ text = "Density of Road Connections"
 [node name="RoadConnections" type="TabBar" parent="CenterContainer/Screens/LobbyCreator/VBoxContainer" unique_id=838055239]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_styles/tab_unselected = SubResource("StyleBoxFlat_1mlly")
-theme_override_styles/tab_hovered = SubResource("StyleBoxFlat_kbbj6")
-theme_override_styles/tab_selected = SubResource("StyleBoxFlat_u33xj")
 current_tab = 0
 tab_count = 4
 tab_0/title = "Minimum"
@@ -277,17 +256,21 @@ tab_1/title = "Medium"
 tab_2/title = "Maximum"
 tab_3/title = "Insane"
 
-[node name="InitLobby" type="Button" parent="CenterContainer/Screens/LobbyCreator/VBoxContainer" unique_id=1877442187]
+[node name="InitLobby" type="Button" parent="CenterContainer/Screens/LobbyCreator/VBoxContainer" unique_id=1941406204]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 10
 text = "Create & Join"
+script = ExtResource("3_kbbj6")
+metadata/_custom_type_script = "uid://c0vgus7hmei72"
 
-[node name="CreatorBack" type="Button" parent="CenterContainer/Screens/LobbyCreator/VBoxContainer" unique_id=227604019]
+[node name="CreatorBack" type="Button" parent="CenterContainer/Screens/LobbyCreator/VBoxContainer" unique_id=515095826]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 8
 text = "Back"
+script = ExtResource("3_kbbj6")
+metadata/_custom_type_script = "uid://c0vgus7hmei72"
 
 [node name="Leaderboard" type="MarginContainer" parent="CenterContainer/Screens" unique_id=772302231]
 visible = false
@@ -314,21 +297,21 @@ label_settings = SubResource("LabelSettings_1mlly")
 [node name="MapSize" type="TabBar" parent="CenterContainer/Screens/Leaderboard/VBoxContainer/HBoxContainer" unique_id=1927673792]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/tab_unselected = SubResource("StyleBoxFlat_1mlly")
-theme_override_styles/tab_hovered = SubResource("StyleBoxFlat_kbbj6")
-theme_override_styles/tab_selected = SubResource("StyleBoxFlat_u33xj")
 current_tab = 0
 tab_alignment = 2
 tab_count = 2
 tab_0/title = "Wins"
 tab_1/title = "Losses"
 
-[node name="ScoreLabel" type="RichTextLabel" parent="CenterContainer/Screens/Leaderboard/VBoxContainer" unique_id=2109655665]
+[node name="ScoreList" type="ItemList" parent="CenterContainer/Screens/Leaderboard/VBoxContainer" unique_id=1429319400]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
 size_flags_vertical = 3
+mouse_force_pass_scroll_events = false
+theme_override_font_sizes/font_size = 21
 
-[node name="Back" type="Button" parent="CenterContainer/Screens/Leaderboard/VBoxContainer" unique_id=1163626966]
+[node name="Back" type="Button" parent="CenterContainer/Screens/Leaderboard/VBoxContainer" unique_id=390741294]
 layout_mode = 2
 text = "Back"
+script = ExtResource("3_kbbj6")
+metadata/_custom_type_script = "uid://c0vgus7hmei72"

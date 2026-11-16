@@ -1,0 +1,52 @@
+[gd_scene format=3 uid="uid://bdpev15lpejlw"]
+
+[ext_resource type="Script" uid="uid://dqxhaq6ao8516" path="res://interface/settings-menu/control-module-setting/control_module_setting.gd" id="1_0367g"]
+[ext_resource type="Script" uid="uid://c0vgus7hmei72" path="res://interface/tweened_classes/tweened_button.gd" id="2_5x35d"]
+
+[node name="ControlModuleSetting" type="VBoxContainer" unique_id=258542894]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_0367g")
+
+[node name="PanelContainer4" type="PanelContainer" parent="." unique_id=1268142671]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="PanelContainer4" unique_id=1006075106]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 5
+
+[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer4/MarginContainer" unique_id=289708598]
+layout_mode = 2
+
+[node name="KeyBinding" type="Button" parent="PanelContainer4/MarginContainer/HBoxContainer" unique_id=792960212]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+text = "Q"
+script = ExtResource("2_5x35d")
+metadata/_custom_type_script = "uid://c0vgus7hmei72"
+
+[node name="SpinBox" type="SpinBox" parent="PanelContainer4/MarginContainer/HBoxContainer" unique_id=1767640660]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1000.0
+value = 50.0
+rounded = true
+allow_greater = true
+suffix = "units"
+
+[node name="CheckBox" type="CheckBox" parent="PanelContainer4/MarginContainer/HBoxContainer" unique_id=500958601]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+tooltip_text = "When percentage mode is turned on, a percentage of units 
+from each city is moved rather than a fixed amount."
+text = "Percent"
