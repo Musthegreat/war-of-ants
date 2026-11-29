@@ -7,6 +7,23 @@
 font_size = 20
 font_color = Color(0, 0, 0, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_54j00"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(1, 1, 1, 0.94509804)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8, 0.8, 0.8, 0.26666668)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
 [sub_resource type="LabelSettings" id="LabelSettings_pra6k"]
 font_size = 20
 font_color = Color(0, 0, 0, 1)
@@ -71,6 +88,7 @@ label_settings = SubResource("LabelSettings_arkmt")
 [node name="TabContainer" type="TabContainer" parent="Control/VBoxContainer" unique_id=1628417460]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_54j00")
 current_tab = 0
 tabs_visible = false
 

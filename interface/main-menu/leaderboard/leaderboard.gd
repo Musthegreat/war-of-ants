@@ -1,7 +1,5 @@
 extends MarginContainer
 
-@onready var back: Button = $VBoxContainer/Back
-
 var current_handle: int = 0
 var leaderboard_handles: Dictionary[StringName, int] = {
 	"leaderboard1_api_name": 0,
@@ -11,11 +9,6 @@ var leaderboard_handles: Dictionary[StringName, int] = {
 
 func _ready() -> void:
 	Steam.findLeaderboard("Wins Leaderboard")
-	
-	back.pressed.connect(
-		func():
-			%Screens.current_tab = 0
-	)
 	
 	Steam.leaderboard_find_result.connect(_on_leaderboard_find_result)
 	Steam.leaderboard_scores_downloaded.connect(_on_leaderboard_scores_downloaded)

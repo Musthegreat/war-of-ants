@@ -17,6 +17,9 @@ func show_with_stats(winner_id: int) -> void:
 	%WinnerLabel.text = Steam.getFriendPersonaName(winner_id) + " wins this battle!"
 	Steam.requestUserStats(Steam.getSteamID())
 	Steam.downloadLeaderboardEntries(10, 10, Steam.LEADERBOARD_DATA_REQUEST_GLOBAL_AROUND_USER, Variables.wins_leaderboard_handle)
+	
+	var panel: StyleBoxFlat = %Screens.get_theme_stylebox("panel")
+	InterfaceManager.tween_quad_ease_out(panel, "skew:x", 0, 0.3)
 
 #func write_stats(_game_id: int, _result: int, user_id: int) -> void:
 	#var curr_wins := Steam.getUserStatInt(user_id, "wins")

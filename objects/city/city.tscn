@@ -55,7 +55,7 @@ transparency = 4
 shading_mode = 0
 albedo_texture = SubResource("ViewportTexture_5va1s")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_efj38"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c1rcx"]
 resource_local_to_scene = true
 cull_mode = 2
 diffuse_mode = 3
@@ -124,7 +124,7 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_npy8r")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c1rcx"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y6yr8"]
 resource_local_to_scene = true
 cull_mode = 2
 diffuse_mode = 3
@@ -176,7 +176,7 @@ frequency = 0.1869
 noise = SubResource("FastNoiseLite_074og")
 color_ramp = SubResource("Gradient_cegan")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_60uwb"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8mrk2"]
 resource_local_to_scene = true
 diffuse_mode = 3
 albedo_texture = SubResource("NoiseTexture2D_yaehf")
@@ -273,7 +273,7 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_ggjnn")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y6yr8"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bnr7t"]
 resource_local_to_scene = true
 cull_mode = 2
 diffuse_mode = 3
@@ -295,7 +295,7 @@ _surfaces = [{
 }]
 blend_shape_mode = 0
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_8mrk2"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_t1txu"]
 resource_local_to_scene = true
 resource_name = "artillery_Cylinder"
 _surfaces = [{
@@ -350,8 +350,8 @@ unique_name_in_owner = true
 transform = Transform3D(-0.17589708, -0.049723286, -0.12242471, -0.07913763, 0.20287234, 0.03130576, 0.105818, 0.06906816, -0.18008925, 0, -0.16, 0)
 visible = false
 
-[node name="Cube_009" parent="TypeVisual/Capital" index="0" unique_id=1302996294]
-material_override = SubResource("StandardMaterial3D_efj38")
+[node name="Cube_009" parent="TypeVisual/Capital" index="0" unique_id=1434372213]
+material_override = SubResource("StandardMaterial3D_c1rcx")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_a731x")
 
@@ -360,9 +360,9 @@ unique_name_in_owner = true
 transform = Transform3D(-0.17260505, -0.077097, -0.076678224, -0.09995013, 0.16914284, 0.054924186, 0.042819038, 0.08404016, -0.18088609, 0.009072263, -0.075015225, -7.931227e-10)
 visible = false
 
-[node name="Cube_007" parent="TypeVisual/Powerplant" index="0" unique_id=357701632]
+[node name="Cube_007" parent="TypeVisual/Powerplant" index="0" unique_id=88401271]
 transform = Transform3D(0.9875522, 0, -0.15729162, 0, 1, 0, 0.15729162, 0, 0.9875522, 0, 0, 0)
-material_override = SubResource("StandardMaterial3D_c1rcx")
+material_override = SubResource("StandardMaterial3D_y6yr8")
 mesh = SubResource("ArrayMesh_efj38")
 
 [node name="Factory" parent="TypeVisual" unique_id=738883118 instance=ExtResource("2_v861l")]
@@ -370,9 +370,9 @@ unique_name_in_owner = true
 transform = Transform3D(0.12912852, -0.1052966, 0.03374111, 0.11032358, 0.12615986, -0.028502718, -0.007385494, 0.043546773, 0.1641619, 0, -0.02551353, 0)
 visible = false
 
-[node name="Cube" parent="TypeVisual/Factory" index="0" unique_id=495374262]
+[node name="Cube" parent="TypeVisual/Factory" index="0" unique_id=1186975554]
 transform = Transform3D(1, 0, 0, 0, 0.9680834, -0.25062835, 0, 0.25062835, 0.9680834, 0, 3.6742384, 1.0871286)
-material_override = SubResource("StandardMaterial3D_60uwb")
+material_override = SubResource("StandardMaterial3D_8mrk2")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_c1rcx")
 
@@ -381,7 +381,7 @@ unique_name_in_owner = true
 transform = Transform3D(0.28795028, -0.12173521, -0.07713106, 0.056545857, 0.25395674, -0.1897171, 0.1325565, 0.1561107, 0.24847995, 0.043557197, -0.28087774, 0)
 visible = false
 
-[node name="Cube_004" parent="TypeVisual/Fort" index="0" unique_id=167470804]
+[node name="Cube_004" parent="TypeVisual/Fort" index="0" unique_id=1791033697]
 transform = Transform3D(0.0050049797, 0.004741694, 0.17106442, 0.014702642, 0.17049287, -0.0051560313, -0.17049742, 0.014841452, 0.0045770034, 1.1194681, 2.3563156, -0.044219226)
 material_override = SubResource("StandardMaterial3D_hxkbs")
 mesh = SubResource("ArrayMesh_a2sor")
@@ -391,9 +391,9 @@ unique_name_in_owner = true
 transform = Transform3D(0.15428223, -0.087338366, -0.27833256, 0.042342473, 0.31823266, -0.07638786, 0.28862453, 0, 0.15998715, 0, -0.275, 0)
 visible = false
 
-[node name="Cylinder" parent="TypeVisual/Artillery" index="0" unique_id=1124445892]
-material_override = SubResource("StandardMaterial3D_y6yr8")
-mesh = SubResource("ArrayMesh_8mrk2")
+[node name="Cylinder" parent="TypeVisual/Artillery" index="0" unique_id=53860996]
+material_override = SubResource("StandardMaterial3D_bnr7t")
+mesh = SubResource("ArrayMesh_t1txu")
 
 [node name="ClickSound" type="AudioStreamPlayer3D" parent="." unique_id=326973631]
 unique_name_in_owner = true

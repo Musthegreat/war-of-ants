@@ -1,6 +1,10 @@
 [gd_scene format=3 uid="uid://c8ld7hgm7a13s"]
 
 [ext_resource type="Script" uid="uid://byrwwj55aahl" path="res://interface/game-over/game_over.gd" id="1_5f5d1"]
+[ext_resource type="Shader" uid="uid://dbcxshwbcr8y1" path="res://interface/shaders/floyd_dither.gdshader" id="2_v3q4w"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_074og"]
+shader = ExtResource("2_v3q4w")
 
 [sub_resource type="LabelSettings" id="LabelSettings_v3q4w"]
 font_size = 20
@@ -15,22 +19,20 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_5f5d1")
 
-[node name="CenterContainer" type="CenterContainer" parent="." unique_id=758223467]
+[node name="Screens" type="TabContainer" parent="." unique_id=1816189621]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_074og")
+custom_minimum_size = Vector2(400, 350)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-
-[node name="Screens" type="TabContainer" parent="CenterContainer" unique_id=1816189621]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(400, 350)
-layout_mode = 2
 current_tab = 0
 tabs_visible = false
 
-[node name="Start" type="MarginContainer" parent="CenterContainer/Screens" unique_id=1684312867]
+[node name="Start" type="MarginContainer" parent="Screens" unique_id=1684312867]
 layout_mode = 2
 theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 10
@@ -38,10 +40,10 @@ theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 10
 metadata/_tab_index = 0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/Screens/Start" unique_id=1376166784]
+[node name="VBoxContainer" type="VBoxContainer" parent="Screens/Start" unique_id=1376166784]
 layout_mode = 2
 
-[node name="WinnerLabel" type="Label" parent="CenterContainer/Screens/Start/VBoxContainer" unique_id=825248979]
+[node name="WinnerLabel" type="Label" parent="Screens/Start/VBoxContainer" unique_id=825248979]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(1, 1)
 layout_mode = 2
@@ -51,19 +53,19 @@ text = "[User] wins!"
 label_settings = SubResource("LabelSettings_v3q4w")
 autowrap_mode = 3
 
-[node name="Leaderboard" type="ItemList" parent="CenterContainer/Screens/Start/VBoxContainer" unique_id=1171189390]
+[node name="Leaderboard" type="ItemList" parent="Screens/Start/VBoxContainer" unique_id=1171189390]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Rematch" type="Button" parent="CenterContainer/Screens/Start/VBoxContainer" unique_id=2063045905]
+[node name="Rematch" type="Button" parent="Screens/Start/VBoxContainer" unique_id=2063045905]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Rematch
 "
 
-[node name="ProgressBar" type="ProgressBar" parent="CenterContainer/Screens/Start/VBoxContainer/Rematch" unique_id=1726330289]
+[node name="ProgressBar" type="ProgressBar" parent="Screens/Start/VBoxContainer/Rematch" unique_id=1726330289]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -73,7 +75,7 @@ grow_vertical = 2
 step = 1.0
 show_percentage = false
 
-[node name="MainMenu" type="Button" parent="CenterContainer/Screens/Start/VBoxContainer" unique_id=253712962]
+[node name="MainMenu" type="Button" parent="Screens/Start/VBoxContainer" unique_id=253712962]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3

@@ -19,22 +19,49 @@ func _ready() -> void:
 	Steam.getNumberOfCurrentPlayers()
 	Steam.number_of_current_players.connect(_set_basic_info)
 	
+	var panel: StyleBoxFlat = %Screens.get_theme_stylebox("panel")
+	#InterfaceManager.tween_quad_ease_in_out(panel, "skew:x", 9, 5)
+	InterfaceManager.tween_quad_ease_in_out(panel, "bg_color", Color(1.0, 1.0, 1.0, 0.0), 3).connect(func(): panel.draw_center = false)
+	
 	%CreateLobby.pressed.connect(
 		func(): 
 			%Screens.current_tab = 2
 			AudioManager.engage_track("dynamic_track_2", 5.0)
+			var style_box: StyleBoxFlat = %Screens.get_theme_stylebox("panel")
+			InterfaceManager.tween_quad_ease_out(style_box, "skew:x", 0, 0.3)
 	)
-	%JoinLobby.pressed.connect(func(): %Screens.current_tab = 1)
-	%SearchBack.pressed.connect(func(): %Screens.current_tab = 0)
+	%JoinLobby.pressed.connect(
+		func(): 
+			%Screens.current_tab = 1
+			var style_box: StyleBoxFlat = %Screens.get_theme_stylebox("panel")
+			style_box.draw_center = true
+			InterfaceManager.tween_quad_ease_out(style_box, "skew:x", 0, 0.3)
+	)
+	%SearchBack.pressed.connect(
+		func(): 
+			%Screens.current_tab = 0
+			var style_box: StyleBoxFlat = %Screens.get_theme_stylebox("panel")
+			InterfaceManager.tween_quad_ease_out(style_box, "skew:x", 9, 0.3)
+	)
 	%CreatorBack.pressed.connect(
 		func(): 
 			%Screens.current_tab = 0
 			AudioManager.disengage_track("dynamic_track_2", 40.0)
+			var style_box: StyleBoxFlat = %Screens.get_theme_stylebox("panel")
+			InterfaceManager.tween_quad_ease_out(style_box, "skew:x", 9, 0.3)
 	)
 	%Leaderboard.pressed.connect(
 		func(): 
 			%Screens.current_tab = 3
 			AudioManager.engage_track("dynamic_track_3", 5.0)
+			var style_box: StyleBoxFlat = %Screens.get_theme_stylebox("panel")
+			InterfaceManager.tween_quad_ease_out(style_box, "skew:x", 0, 0.3)
+	)
+	%LeadeboardBack.pressed.connect(
+		func():
+			%Screens.current_tab = 0
+			var style_box: StyleBoxFlat = %Screens.get_theme_stylebox("panel")
+			InterfaceManager.tween_quad_ease_out(style_box, "skew:x", 9, 0.3)
 	)
 	
 	%MapSize.tab_changed.connect(_change_lobby_setting.bind("map_size"))

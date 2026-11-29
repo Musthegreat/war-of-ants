@@ -88,4 +88,28 @@ func bounce_a_little_node3D(node3d: Node3D, magnitude: float = 1.0) -> void:
 	tween.set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(node3d, "position:y", og_position + (magnitude * 5), 0.10)
 	tween.tween_property(node3d, "position:y", og_position, 0.1)
+
+var quad_ease_out: Tween
+func tween_quad_ease_out(object: Object, property: String, to: Variant, duration: float) -> Signal:
+	if quad_ease_out:
+		quad_ease_out.kill()
+	quad_ease_out = create_tween()
+	
+	quad_ease_out.set_trans(Tween.TRANS_QUAD)
+	quad_ease_out.set_ease(Tween.EASE_OUT)
+	
+	quad_ease_out.tween_property(object, property, to, duration)
+	return quad_ease_out.finished
+
+var quad_ease_in_out: Tween
+func tween_quad_ease_in_out(object: Object, property: String, to: Variant, duration: float) -> Signal:
+	if quad_ease_in_out:
+		quad_ease_in_out.kill()
+	quad_ease_in_out = create_tween()
+	
+	quad_ease_in_out.set_trans(Tween.TRANS_QUAD)
+	quad_ease_in_out.set_ease(Tween.EASE_IN_OUT)
+	
+	quad_ease_in_out.tween_property(object, property, to, duration)
+	return quad_ease_in_out.finished
 #endregion

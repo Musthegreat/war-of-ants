@@ -3,7 +3,7 @@ class_name GameMenu
 
 signal game_started
 
-@onready var city_manager: CityManager = $"../../../CityManager"
+@onready var city_manager: CityManager = $"../../CityManager"
 
 const CONTROL_MODULE = preload("uid://co4r53ydv1jt4")
 
