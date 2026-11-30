@@ -23,10 +23,34 @@ color_ramp = SubResource("Gradient_3w2nw")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a731x"]
 resource_local_to_scene = true
-cull_mode = 2
 diffuse_mode = 3
 albedo_texture = SubResource("NoiseTexture2D_lxkh6")
 disable_receive_shadows = true
+stencil_flags = 2
+
+[sub_resource type="Gradient" id="Gradient_y6yr8"]
+offsets = PackedFloat32Array(0.6027668, 0.701581)
+colors = PackedColorArray(0, 0, 0, 0, 0.06, 0.06, 0.06, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_smcut"]
+gradient = SubResource("Gradient_y6yr8")
+fill_from = Vector2(0, 0.70477813)
+fill_to = Vector2(0, 0.18259385)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qb46y"]
+render_priority = -3
+transparency = 4
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_smcut")
+texture_repeat = false
+use_z_clip_scale = true
+stencil_flags = 2
+stencil_color = Color(1, 1, 1, 0)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_c1rcx"]
+flip_faces = true
+radius = 0.482
+height = 129.85266
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_v861l"]
 radius = 0.8
@@ -318,9 +342,19 @@ script = ExtResource("1_v861l")
 
 [node name="Planet" type="MeshInstance3D" parent="." unique_id=167739620]
 unique_name_in_owner = true
+layers = 3
 cast_shadow = 0
 mesh = SubResource("SphereMesh_pra6k")
 surface_material_override/0 = SubResource("StandardMaterial3D_a731x")
+
+[node name="Node3D" type="Node3D" parent="." unique_id=1300257961]
+transform = Transform3D(1, -2.9802322e-08, 0, 2.9802322e-08, 1, 0, 0, 0, 1, 0, 1.1920929e-07, 0)
+
+[node name="Shadow" type="MeshInstance3D" parent="Node3D" unique_id=720531537]
+transform = Transform3D(0.64278764, 0.76604444, 0, -0.76604444, 0.64278764, 0, 0, 0, 1, -49.378113, -41.430946, 0)
+visible = false
+material_override = SubResource("StandardMaterial3D_qb46y")
+mesh = SubResource("CapsuleMesh_c1rcx")
 
 [node name="Area2D" type="Area3D" parent="." unique_id=773772823]
 unique_name_in_owner = true

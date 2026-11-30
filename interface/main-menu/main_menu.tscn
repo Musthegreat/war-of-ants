@@ -2,16 +2,22 @@
 
 [ext_resource type="Script" uid="uid://by6l6sh8xcqlt" path="res://interface/main-menu/main_menu.gd" id="1_qp5ud"]
 [ext_resource type="Script" uid="uid://bgt0wra30fl3h" path="res://interface/stats-list/stats_list.gd" id="2_1mlly"]
-[ext_resource type="Texture2D" uid="uid://cbe5s6dpdqgp6" path="res://store-graphics/logo.png" id="2_7bod1"]
 [ext_resource type="Shader" uid="uid://dbcxshwbcr8y1" path="res://interface/shaders/floyd_dither.gdshader" id="2_pdtnj"]
 [ext_resource type="Script" uid="uid://c0vgus7hmei72" path="res://interface/tweened_classes/tweened_button.gd" id="3_kbbj6"]
 [ext_resource type="Script" uid="uid://cjkpfuo8s2j1s" path="res://interface/main-menu/leaderboard/leaderboard.gd" id="3_u33xj"]
+[ext_resource type="Texture2D" uid="uid://ddmyudcxabjpj" path="res://assets/logo/logo.png" id="3_y10io"]
+[ext_resource type="PackedScene" uid="uid://bauo2gei2n0sf" path="res://interface/button-map/button_map.tscn" id="5_26kce"]
+[ext_resource type="Shader" uid="uid://bn3s5qm04k584" path="res://interface/shaders/invert_bandw.gdshader" id="8_26kce"]
+[ext_resource type="Script" uid="uid://bxhj3111k6op3" path="res://interface/button-map/button/map_button_definition.gd" id="9_y10io"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_44fx4"]
 shader = ExtResource("2_pdtnj")
+shader_parameter/use_screen = true
 
 [sub_resource type="LabelSettings" id="LabelSettings_qp5ud"]
 font_size = 20
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_y10io"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_kbbj6"]
 font_size = 12
@@ -23,6 +29,100 @@ font_color = Color(0, 0, 0, 1)
 [sub_resource type="LabelSettings" id="LabelSettings_1mlly"]
 font_size = 20
 font_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_y10io"]
+content_margin_left = 4.0
+content_margin_top = 0.0
+content_margin_right = 4.0
+content_margin_bottom = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_26kce"]
+shader = ExtResource("8_26kce")
+
+[sub_resource type="Resource" id="Resource_ugoop"]
+script = ExtResource("9_y10io")
+title = "Leaderboard"
+tooltip = "Check your position on the leaderboard"
+spawn_offset_position = Vector2(103, 410)
+metadata/_custom_type_script = "uid://bxhj3111k6op3"
+
+[sub_resource type="Resource" id="Resource_27cqi"]
+script = ExtResource("9_y10io")
+title = "Create Game"
+tooltip = "Start configuring a new 
+multiplayer lobby"
+spawn_offset_position = Vector2(346, 499)
+metadata/_custom_type_script = "uid://bxhj3111k6op3"
+
+[sub_resource type="Resource" id="Resource_dfkrl"]
+script = ExtResource("9_y10io")
+title = "Join Game"
+tooltip = "Search for open lobbies"
+spawn_offset_position = Vector2(166, 482)
+metadata/_custom_type_script = "uid://bxhj3111k6op3"
+
+[sub_resource type="Resource" id="Resource_2afal"]
+script = ExtResource("9_y10io")
+title = "Back"
+parent_title = "Leaderboard"
+show_on_start = false
+destroy_on_click = true
+is_back_button = true
+metadata/_custom_type_script = "uid://bxhj3111k6op3"
+
+[sub_resource type="Resource" id="Resource_upsik"]
+script = ExtResource("9_y10io")
+title = "Back"
+parent_title = "Create Game"
+show_on_start = false
+destroy_on_click = true
+is_back_button = true
+metadata/_custom_type_script = "uid://bxhj3111k6op3"
+
+[sub_resource type="Resource" id="Resource_deqxm"]
+script = ExtResource("9_y10io")
+title = "Back"
+parent_title = "Join Game"
+show_on_start = false
+destroy_on_click = true
+is_back_button = true
+metadata/_custom_type_script = "uid://bxhj3111k6op3"
+
+[sub_resource type="Resource" id="Resource_y10io"]
+script = ExtResource("9_y10io")
+title = "Start"
+parent_title = "Create Game"
+show_on_start = false
+destroy_on_click = true
+is_back_button = true
+metadata/_custom_type_script = "uid://bxhj3111k6op3"
+
+[sub_resource type="Resource" id="Resource_d73cm"]
+script = ExtResource("9_y10io")
+title = "Rebuild"
+tooltip = "Regenerate the map 
+with the same settings"
+parent_title = "Create Game"
+show_on_start = false
+metadata/_custom_type_script = "uid://bxhj3111k6op3"
+
+[sub_resource type="Resource" id="Resource_074og"]
+script = ExtResource("9_y10io")
+title = "Refresh"
+tooltip = "Refresh the lobby search"
+parent_title = "Join Game"
+show_on_start = false
+metadata/_custom_type_script = "uid://bxhj3111k6op3"
+
+[sub_resource type="Resource" id="Resource_bdr0e"]
+script = ExtResource("9_y10io")
+title = "Hover Me!"
+tooltip = "These are buttons, try dragging them around and 
+click them when youre ready."
+destroy_on_click = true
+is_back_button = true
+spawn_offset_position = Vector2(326, 298)
+metadata/_custom_type_script = "uid://bxhj3111k6op3"
 
 [node name="MainMenu" type="Control" unique_id=271386448]
 layout_mode = 3
@@ -46,6 +146,10 @@ grow_vertical = 2
 current_tab = 0
 tabs_visible = false
 
+[node name="BackBufferCopy" type="BackBufferCopy" parent="Screens" unique_id=1704240854]
+position = Vector2(166, 482)
+copy_mode = 2
+
 [node name="Start" type="MarginContainer" parent="Screens" unique_id=1684312867]
 layout_mode = 2
 theme_override_constants/margin_left = 10
@@ -54,15 +158,13 @@ theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 10
 metadata/_tab_index = 0
 
-[node name="CenterContainer" type="CenterContainer" parent="Screens/Start" unique_id=802582759]
+[node name="Logo" type="TextureRect" parent="Screens/Start" unique_id=397669805]
+custom_maximum_size = Vector2(450, -1)
 layout_mode = 2
-
-[node name="Logo" type="TextureRect" parent="Screens/Start/CenterContainer" unique_id=397669805]
-texture_filter = 1
-custom_maximum_size = Vector2(529, 300)
-layout_mode = 2
-texture = ExtResource("2_7bod1")
-stretch_mode = 4
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("3_y10io")
+stretch_mode = 5
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Screens/Start" unique_id=1376166784]
 layout_mode = 2
@@ -73,6 +175,7 @@ layout_mode = 2
 size_flags_vertical = 3
 
 [node name="HBoxContainer" type="HBoxContainer" parent="Screens/Start/VBoxContainer/VBoxContainer" unique_id=2004704120]
+visible = false
 layout_mode = 2
 
 [node name="Welcome" type="Label" parent="Screens/Start/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=2002111833]
@@ -93,6 +196,7 @@ label_settings = SubResource("LabelSettings_qp5ud")
 
 [node name="StatsList" type="ItemList" parent="Screens/Start/VBoxContainer/VBoxContainer" unique_id=676286593]
 unique_name_in_owner = true
+visible = false
 custom_minimum_size = Vector2(130, 130)
 layout_mode = 2
 size_flags_horizontal = 8
@@ -103,6 +207,17 @@ item_1/text = "Losses: 21120"
 item_2/text = "W/L Ratio: 1.55"
 script = ExtResource("2_1mlly")
 
+[node name="QuickPlayB" type="Button" parent="Screens/Start/VBoxContainer/VBoxContainer" unique_id=1607652865]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_y10io")
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"FlatButton"
+text = "Quick Play"
+flat = true
+script = ExtResource("3_kbbj6")
+metadata/_custom_type_script = "uid://c0vgus7hmei72"
+
 [node name="PlayersOnline" type="Label" parent="Screens/Start/VBoxContainer/VBoxContainer" unique_id=1926251190]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(100, 0)
@@ -112,45 +227,6 @@ size_flags_vertical = 10
 text = "1233130 players online"
 label_settings = SubResource("LabelSettings_kbbj6")
 autowrap_mode = 3
-
-[node name="VBoxContainer2" type="VBoxContainer" parent="Screens/Start/VBoxContainer" unique_id=351170610]
-custom_minimum_size = Vector2(200, 0)
-layout_mode = 2
-size_flags_horizontal = 0
-
-[node name="Leaderboard" type="Button" parent="Screens/Start/VBoxContainer/VBoxContainer2" unique_id=1706636726]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Leaderboards"
-script = ExtResource("3_kbbj6")
-metadata/_custom_type_script = "uid://c0vgus7hmei72"
-
-[node name="QuickPlay" type="Button" parent="Screens/Start/VBoxContainer/VBoxContainer2" unique_id=1607652865]
-unique_name_in_owner = true
-layout_mode = 2
-text = "QuickPlay"
-script = ExtResource("3_kbbj6")
-metadata/_custom_type_script = "uid://c0vgus7hmei72"
-
-[node name="HBoxContainer" type="HBoxContainer" parent="Screens/Start/VBoxContainer/VBoxContainer2" unique_id=1206896355]
-layout_mode = 2
-size_flags_vertical = 8
-
-[node name="CreateLobby" type="Button" parent="Screens/Start/VBoxContainer/VBoxContainer2/HBoxContainer" unique_id=2074582920]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Create Lobby"
-script = ExtResource("3_kbbj6")
-metadata/_custom_type_script = "uid://c0vgus7hmei72"
-
-[node name="JoinLobby" type="Button" parent="Screens/Start/VBoxContainer/VBoxContainer2/HBoxContainer" unique_id=1523999085]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Join Lobby"
-script = ExtResource("3_kbbj6")
-metadata/_custom_type_script = "uid://c0vgus7hmei72"
 
 [node name="LobbySearch" type="MarginContainer" parent="Screens" unique_id=2114722872]
 visible = false
@@ -169,17 +245,6 @@ layout_mode = 2
 text = "Lobby Browser"
 label_settings = SubResource("LabelSettings_u33xj")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Screens/LobbySearch/VBoxContainer" unique_id=1163348084]
-layout_mode = 2
-
-[node name="Refresh" type="Button" parent="Screens/LobbySearch/VBoxContainer/HBoxContainer" unique_id=2031709738]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Refresh"
-script = ExtResource("3_kbbj6")
-metadata/_custom_type_script = "uid://c0vgus7hmei72"
-
 [node name="ScrollContainer" type="ScrollContainer" parent="Screens/LobbySearch/VBoxContainer" unique_id=1163802255]
 layout_mode = 2
 size_flags_vertical = 3
@@ -189,15 +254,6 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-
-[node name="SearchBack" type="Button" parent="Screens/LobbySearch/VBoxContainer" unique_id=1475009948]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 0)
-layout_mode = 2
-size_flags_horizontal = 0
-text = "Back"
-script = ExtResource("3_kbbj6")
-metadata/_custom_type_script = "uid://c0vgus7hmei72"
 
 [node name="LobbyCreator" type="MarginContainer" parent="Screens" unique_id=2084106358]
 visible = false
@@ -219,15 +275,9 @@ layout_mode = 2
 text = "Create Lobby"
 label_settings = SubResource("LabelSettings_1mlly")
 
-[node name="Rebuild" type="Button" parent="Screens/LobbyCreator/VBoxContainer/HBoxContainer" unique_id=155300387]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 10
-text = "Rebuild
-"
-
 [node name="HSeparator" type="HSeparator" parent="Screens/LobbyCreator/VBoxContainer" unique_id=560393209]
 layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_y10io")
 
 [node name="Label2" type="Label" parent="Screens/LobbyCreator/VBoxContainer" unique_id=1181596811]
 layout_mode = 2
@@ -235,7 +285,9 @@ text = "Map Size"
 
 [node name="MapSize" type="TabBar" parent="Screens/LobbyCreator/VBoxContainer" unique_id=1627532307]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(291, 0)
 layout_mode = 2
+size_flags_horizontal = 0
 current_tab = 0
 tab_count = 4
 tab_0/title = "Small"
@@ -249,7 +301,9 @@ text = "Amount of Cities"
 
 [node name="CityAmount" type="TabBar" parent="Screens/LobbyCreator/VBoxContainer" unique_id=1536038942]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(291, 0)
 layout_mode = 2
+size_flags_horizontal = 0
 current_tab = 0
 tab_count = 4
 tab_0/title = "Minimum"
@@ -263,35 +317,15 @@ text = "Density of Road Connections"
 
 [node name="RoadConnections" type="TabBar" parent="Screens/LobbyCreator/VBoxContainer" unique_id=838055239]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(291, 0)
 layout_mode = 2
+size_flags_horizontal = 0
 current_tab = 0
 tab_count = 4
 tab_0/title = "Minimum"
 tab_1/title = "Medium"
 tab_2/title = "Maximum"
 tab_3/title = "Insane"
-
-[node name="VBoxContainer" type="VBoxContainer" parent="Screens/LobbyCreator/VBoxContainer" unique_id=94382138]
-custom_minimum_size = Vector2(200, 0)
-layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 3
-
-[node name="InitLobby" type="Button" parent="Screens/LobbyCreator/VBoxContainer/VBoxContainer" unique_id=1941406204]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 10
-text = "Create & Join"
-script = ExtResource("3_kbbj6")
-metadata/_custom_type_script = "uid://c0vgus7hmei72"
-
-[node name="CreatorBack" type="Button" parent="Screens/LobbyCreator/VBoxContainer/VBoxContainer" unique_id=515095826]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 8
-text = "Back"
-script = ExtResource("3_kbbj6")
-metadata/_custom_type_script = "uid://c0vgus7hmei72"
 
 [node name="Leaderboard" type="MarginContainer" parent="Screens" unique_id=772302231]
 visible = false
@@ -308,35 +342,25 @@ layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="Screens/Leaderboard/VBoxContainer" unique_id=1663473120]
 layout_mode = 2
+size_flags_vertical = 3
 
 [node name="Label" type="Label" parent="Screens/Leaderboard/VBoxContainer/HBoxContainer" unique_id=2062491172]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 0
 text = "Global Rank"
 label_settings = SubResource("LabelSettings_1mlly")
 
-[node name="MapSize" type="TabBar" parent="Screens/Leaderboard/VBoxContainer/HBoxContainer" unique_id=1927673792]
-visible = false
-layout_mode = 2
-size_flags_horizontal = 3
-current_tab = 0
-tab_alignment = 2
-tab_count = 2
-tab_0/title = "Wins"
-tab_1/title = "Losses"
-
-[node name="ScoreList" type="ItemList" parent="Screens/Leaderboard/VBoxContainer" unique_id=1429319400]
+[node name="ScoreList" type="ItemList" parent="Screens/Leaderboard/VBoxContainer/HBoxContainer" unique_id=1429319400]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(600, 0)
 layout_mode = 2
+size_flags_horizontal = 8
 size_flags_vertical = 3
 mouse_force_pass_scroll_events = false
 theme_override_font_sizes/font_size = 21
 
-[node name="LeadeboardBack" type="Button" parent="Screens/Leaderboard/VBoxContainer" unique_id=390741294]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 0)
-layout_mode = 2
-size_flags_horizontal = 0
-text = "Back"
-script = ExtResource("3_kbbj6")
-metadata/_custom_type_script = "uid://c0vgus7hmei72"
+[node name="ButtonMap" parent="." unique_id=2134652921 instance=ExtResource("5_26kce")]
+material = SubResource("ShaderMaterial_26kce")
+buttons = Array[ExtResource("9_y10io")]([SubResource("Resource_ugoop"), SubResource("Resource_27cqi"), SubResource("Resource_dfkrl"), SubResource("Resource_2afal"), SubResource("Resource_upsik"), SubResource("Resource_deqxm"), SubResource("Resource_y10io"), SubResource("Resource_d73cm"), SubResource("Resource_074og"), SubResource("Resource_bdr0e")])
+connections = Array[Vector2i]([Vector2i(0, 2), Vector2i(1, 2), Vector2i(0, 3), Vector2i(1, 4), Vector2i(2, 5), Vector2i(1, 6), Vector2i(1, 7), Vector2i(2, 8)])

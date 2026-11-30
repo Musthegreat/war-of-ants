@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="POP OUT"
-config/version="0.6"
+config/version="0.7"
 run/main_scene="uid://bpmy6k2jxqm5g"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
@@ -33,7 +33,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/project_statistics/plugin.cfg", "res://addons/script-ide/plugin.cfg")
+enabled=PackedStringArray("res://addons/script-ide/plugin.cfg")
 
 [global_group]
 
@@ -80,7 +80,9 @@ pan_camera={
 
 [physics]
 
+2d/physics_engine="Rapier2D"
 3d/physics_engine="Jolt Physics"
+rapier/solver/normalized_max_corrective_velocity=10.0
 
 [rendering]
 

@@ -1,0 +1,81 @@
+[gd_scene format=3 uid="uid://vldbocfxqb1n"]
+
+[ext_resource type="Script" uid="uid://cikq2ssbiw1pv" path="res://interface/button-map/button/button_map_button.gd" id="1_rl3aa"]
+[ext_resource type="Script" uid="uid://c0vgus7hmei72" path="res://interface/tweened_classes/tweened_button.gd" id="2_n82io"]
+[ext_resource type="Shader" uid="uid://bn3s5qm04k584" path="res://interface/shaders/invert_bandw.gdshader" id="3_l6yih"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_l6yih"]
+friction = 0.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_pra6k"]
+radius = 40.04997
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_26kce"]
+shader = ExtResource("3_l6yih")
+
+[sub_resource type="Gradient" id="Gradient_rl3aa"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_qb46y"]
+gradient = SubResource("Gradient_rl3aa")
+width = 30
+height = 30
+fill_from = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_l6yih"]
+content_margin_left = 2.0
+content_margin_right = 2.0
+bg_color = Color(0, 0, 0, 1)
+border_color = Color(0.8, 0.8, 0.8, 0.26666668)
+corner_detail = 5
+anti_aliasing = false
+
+[sub_resource type="LabelSettings" id="LabelSettings_pra6k"]
+
+[node name="ButtonMapButton" type="RigidBody2D" unique_id=685659280]
+input_pickable = true
+physics_material_override = SubResource("PhysicsMaterial_l6yih")
+gravity_scale = 0.0
+lock_rotation = true
+linear_damp = 5.0
+script = ExtResource("1_rl3aa")
+metadata/_custom_type_script = "uid://unwhnooi7g2c"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=37711804]
+shape = SubResource("CircleShape2D_pra6k")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=20706069]
+material = SubResource("ShaderMaterial_26kce")
+texture = SubResource("GradientTexture2D_qb46y")
+
+[node name="Button" type="Button" parent="." unique_id=1733415493]
+offset_left = -15.0
+offset_top = -15.0
+offset_right = 15.0
+offset_bottom = 15.0
+flat = true
+script = ExtResource("2_n82io")
+metadata/_custom_type_script = "uid://c0vgus7hmei72"
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1119623577]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -3.0
+offset_top = -41.0
+offset_right = 3.0
+offset_bottom = -19.0
+grow_horizontal = 2
+grow_vertical = 0
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_l6yih")
+
+[node name="Label" type="Label" parent="PanelContainer" unique_id=1054331770]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 2
+label_settings = SubResource("LabelSettings_pra6k")
+horizontal_alignment = 1

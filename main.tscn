@@ -12,9 +12,10 @@
 [ext_resource type="Script" uid="uid://s4eppbvr65fu" path="res://canvas_layer.gd" id="8_cegan"]
 [ext_resource type="Shader" uid="uid://ccbfteocv7uih" path="res://interface/shaders/city_select.gdshader" id="9_cegan"]
 [ext_resource type="PackedScene" uid="uid://c8ld7hgm7a13s" path="res://interface/game-over/game_over.tscn" id="10_dg77c"]
-[ext_resource type="Shader" uid="uid://bkqcc6u8aqick" path="res://interface/shaders/film_grain.gdshader" id="11_cegan"]
 [ext_resource type="PackedScene" uid="uid://d0x5ko5ta5ywa" path="res://interface/settings-menu/settings_menu.tscn" id="12_2cqfq"]
 [ext_resource type="PackedScene" uid="uid://bx8321n4ml48b" path="res://interface/notifications/notification.tscn" id="13_ycdy4"]
+[ext_resource type="PackedScene" uid="uid://dh4v2ojnbaycd" path="res://interface/UserProfile/user_profile.tscn" id="14_cegan"]
+[ext_resource type="Shader" uid="uid://bn3s5qm04k584" path="res://interface/shaders/invert_bandw.gdshader" id="16_cegan"]
 [ext_resource type="Texture2D" uid="uid://bkmw5db5sseu7" path="res://interface/icons/Sun.png" id="17_074og"]
 [ext_resource type="Shader" uid="uid://cyr5vroqxcfqj" path="res://interface/shaders/stars.gdshader" id="17_cegan"]
 [ext_resource type="Script" uid="uid://c0vgus7hmei72" path="res://interface/tweened_classes/tweened_button.gd" id="18_cegan"]
@@ -78,152 +79,12 @@ fill = 1
 fill_from = Vector2(1, 0)
 fill_to = Vector2(0, 1)
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cegan"]
+shader = ExtResource("16_cegan")
+
 [sub_resource type="LabelSettings" id="LabelSettings_pra6k"]
 font_size = 12
 font_color = Color(1, 1, 1, 0.1764706)
-
-[sub_resource type="Shader" id="Shader_qb46y"]
-code = "shader_type canvas_item;
-
-const float lookupSize = 64.0;
-const float errorCarry = 0.5;
-uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_nearest;
-
-// Test picture free for use CC0 Licence
-// https://free-images.com/display/artistic_conception_green_689793.html
-
-float getGrayscale(vec2 coords, vec2 iResolution){
-	vec2 uv = coords / iResolution.xy;
-	vec3 sourcePixel = texture(screen_texture, uv).rgb;
-	return length(sourcePixel*vec3(0.2126,0.7152,0.0722));
-}
-
-vec3 getColor(vec2 coords, vec2 iResolution){
-	vec2 uv = coords / iResolution.xy;
-	return texture(screen_texture, uv).rgb;
-}
-
-void fragment() {
-	vec2 iResolution = 1.0 / SCREEN_PIXEL_SIZE;
-	int topGapY = int(iResolution.y - FRAGCOORD.y);
-	
-	int cornerGapX = int((FRAGCOORD.x < 10.0) ? FRAGCOORD.x : iResolution.x - FRAGCOORD.x);
-	int cornerGapY = int((FRAGCOORD.y < 10.0) ? FRAGCOORD.y : iResolution.y - FRAGCOORD.y);
-	int cornerThreshhold = ((cornerGapX == 0) || (topGapY == 0)) ? 5 : 4;
-	// Place fragment code here.
-		if (cornerGapX+cornerGapY < cornerThreshhold) {
-				
-		COLOR = vec4(0,0,0,1);
-		
-	} else if (topGapY < 0) {
-		
-			if (topGapY == 19) {
-				COLOR = vec4(0,0,0,1);
-			} 
-			else {
-				COLOR = vec4(1,1,1,1);
-			}
-	}
-	else {
-		
-		//float xError = 0.0;
-		//for(float xLook=0.0; xLook<lookupSize; xLook++){
-			//float grayscale = getGrayscale(FRAGCOORD.xy + vec2(-lookupSize+xLook,0),iResolution);
-			//grayscale += xError;
-			//float bit = grayscale >= 0.5 ? 1.0 : 0.0;
-			//xError = (grayscale - bit)*errorCarry;
-		//}
-		//
-		//float yError = 0.0;
-		//for(float yLook=0.0; yLook<lookupSize; yLook++){
-			//float grayscale = getGrayscale(FRAGCOORD.xy + vec2(0,-lookupSize+yLook),iResolution);
-			//grayscale += yError;
-			//float bit = grayscale >= 0.5 ? 1.0 : 0.0;
-			//yError = (grayscale - bit)*errorCarry;
-		//}
-		//
-		//float finalGrayscale = getGrayscale(FRAGCOORD.xy,iResolution);
-		//finalGrayscale += xError*0.5 + yError*0.5;
-		//float finalBit = finalGrayscale >= 0.5 ? 1.0 : 0.0;
-		//
-		//COLOR = vec4(finalBit,finalBit,finalBit,1);
-		
-		vec3 xErrc = vec3(0.0);
-		for (float xLook = 0.0; xLook<lookupSize; xLook++) {
-			vec3 color = getColor(FRAGCOORD.xy + vec2(-lookupSize + xLook, 0), iResolution);
-			color += xErrc;
-			vec3 bits;
-			bits.r = color.r >= 0.5 ? 1.0 : 0.0;
-			bits.g = color.g >= 0.5 ? 1.0 : 0.0;
-			bits.b = color.b >= 0.5 ? 1.0 : 0.0;
-			xErrc = (color - bits) * errorCarry;
-		}
-		
-		vec3 yErrc = vec3(0.0);
-		for (float yLook = 0.0; yLook<lookupSize; yLook++) {
-			vec3 color = getColor(FRAGCOORD.xy + vec2(0, -lookupSize + yLook), iResolution);
-			color += yErrc;
-			vec3 bits;
-			bits.r = color.r >= 0.5 ? 1.0 : 0.0;
-			bits.g = color.g >= 0.5 ? 1.0 : 0.0;
-			bits.b = color.b >= 0.5 ? 1.0 : 0.0;
-			yErrc = (color - bits) * errorCarry;
-		}
-		
-		vec3 finalColor = getColor(FRAGCOORD.xy, iResolution);
-		finalColor += xErrc * 0.5 + yErrc * 0.5;
-		vec3 finalBits;
-		finalBits.r = finalColor.r >= 0.5 ? 1.0 : 0.0;
-		finalBits.g = finalColor.g >= 0.5 ? 1.0 : 0.0;
-		finalBits.b = finalColor.b >= 0.5 ? 1.0 : 0.0;
-		yErrc = (finalColor - finalBits) * errorCarry;
-		
-		COLOR = vec4(finalBits, 1.0);
-	}
-	
-}"
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_074og"]
-shader = SubResource("Shader_qb46y")
-
-[sub_resource type="Gradient" id="Gradient_getpj"]
-offsets = PackedFloat32Array(0, 0.9918567)
-
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_82xsv"]
-noise_type = 0
-frequency = 1.0
-fractal_type = 0
-domain_warp_enabled = true
-
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_cegan"]
-width = 709
-noise = SubResource("FastNoiseLite_82xsv")
-color_ramp = SubResource("Gradient_getpj")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_82xsv"]
-shader = ExtResource("11_cegan")
-shader_parameter/grain_amount = 0.02999999932944
-shader_parameter/noise = SubResource("NoiseTexture2D_cegan")
-
-[sub_resource type="Shader" id="Shader_074og"]
-code = "shader_type canvas_item;
-
-uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_nearest;
-
-uniform float alpha_decay = 0.0;
-
-void vertex() {
-	// Called for every vertex the material is visible on.
-}
-
-void fragment() {
-	vec4 color = texture(screen_texture, UV);
-	COLOR = vec4(1.0 - color.rgb, color.a * alpha_decay);
-}"
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_qb46y"]
-shader = SubResource("Shader_074og")
-shader_parameter/alpha_decay = 0.0
 
 [node name="main" type="Node3D" unique_id=1911368150]
 script = ExtResource("1_ig7tw")
@@ -286,6 +147,7 @@ debug_shape_custom_color = Color(1, 0.06999999, 0.06999999, 1)
 
 [node name="CircleSelectVisual" type="MeshInstance3D" parent="InputManager" unique_id=288404618]
 unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1028.4454, 0, 0)
 material_override = SubResource("StandardMaterial3D_074og")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_pra6k")
@@ -295,7 +157,7 @@ script = ExtResource("8_cegan")
 
 [node name="Sunlight" type="TextureRect" parent="InterfaceLayer" unique_id=892958270]
 unique_name_in_owner = true
-modulate = Color(1, 1, 1, 0.26666668)
+modulate = Color(1, 1, 1, 0.43529412)
 texture_filter = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -318,6 +180,9 @@ visible = false
 
 [node name="UpgradePopup" parent="InterfaceLayer" unique_id=642045077 instance=ExtResource("7_4c57u")]
 unique_name_in_owner = true
+visible = false
+
+[node name="UserProfile" parent="InterfaceLayer" unique_id=1125584943 instance=ExtResource("14_cegan")]
 visible = false
 
 [node name="SettingsMenu" parent="InterfaceLayer" unique_id=1130391688 instance=ExtResource("12_2cqfq")]
@@ -377,6 +242,7 @@ content_text = "Your games score has been saved."
 [node name="SettingsButton" type="Button" parent="InterfaceLayer" unique_id=830066760]
 unique_name_in_owner = true
 z_index = 1
+material = SubResource("ShaderMaterial_cegan")
 custom_minimum_size = Vector2(50, 50)
 custom_maximum_size = Vector2(50, 50)
 anchors_preset = 3
@@ -410,38 +276,3 @@ offset_top = -22.0
 grow_horizontal = 0
 grow_vertical = 0
 label_settings = SubResource("LabelSettings_pra6k")
-
-[node name="ForegroundEffects" type="CanvasLayer" parent="." unique_id=1002893315]
-layer = 2
-visible = false
-
-[node name="ColorRect" type="ColorRect" parent="ForegroundEffects" unique_id=828742287]
-unique_name_in_owner = true
-material = SubResource("ShaderMaterial_074og")
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="FilmGrain" type="ColorRect" parent="ForegroundEffects" unique_id=2123116561]
-visible = false
-material = SubResource("ShaderMaterial_82xsv")
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="Invert" type="ColorRect" parent="ForegroundEffects" unique_id=1654504725]
-unique_name_in_owner = true
-visible = false
-material = SubResource("ShaderMaterial_qb46y")
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2

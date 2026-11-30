@@ -1,6 +1,8 @@
 extends Button
 class_name TweenedButton
 
+signal fully_pressed()
+
 @onready var audio_player := AudioStreamPlayer.new()
 
 func _ready() -> void:
@@ -13,4 +15,5 @@ func _ready() -> void:
 		func():
 			audio_player.stream = AudioManager.get_next_button_click_sound()
 			audio_player.play()
+			fully_pressed.emit()
 	)

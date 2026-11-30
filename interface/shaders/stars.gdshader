@@ -34,5 +34,5 @@ void fragment() {
 	vec3 stars_direction = normalize(vec3(SCREEN_UV * 2.0 - 1.0, 1.0));
 	float stars = pow(clamp(noise(stars_direction * 200.0), 0.0, 1.0), stars_threshold) * stars_exposure;
 	stars *= mix(0.4, 1.4, noise(stars_direction * 100.0 + vec3(TIME * 0.3)));
-	ALBEDO = vec3(stars);
+	ALBEDO = vec3(stars + 0.01);
 }

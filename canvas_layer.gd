@@ -3,7 +3,6 @@ extends CanvasLayer
 @onready var version_label: Label = $VersionLabel
 
 func _ready() -> void:
-	InterfaceManager.invert_shader = %Invert
 	InterfaceManager.sunlight = %Sunlight
 	%SettingsButton.pressed.connect(
 		func():

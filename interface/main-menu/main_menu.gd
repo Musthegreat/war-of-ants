@@ -1,5 +1,7 @@
 extends Control
 
+@onready var button_map: ButtonMap = $ButtonMap
+
 signal rebuild_clicked(game_settings: Dictionary)
 signal create_lobby
 signal join_lobby(lobby_id: int)
@@ -14,67 +16,22 @@ var curr_game_settings: Dictionary = {
 
 func _ready() -> void:
 	if !OS.has_feature("editor"):
-		%QuickPlay.hide()
+		%QuickPlayB.hide()
 	
 	Steam.getNumberOfCurrentPlayers()
 	Steam.number_of_current_players.connect(_set_basic_info)
 	
 	var panel: StyleBoxFlat = %Screens.get_theme_stylebox("panel")
-	#InterfaceManager.tween_quad_ease_in_out(panel, "skew:x", 9, 5)
-	InterfaceManager.tween_quad_ease_in_out(panel, "bg_color", Color(1.0, 1.0, 1.0, 0.0), 3).connect(func(): panel.draw_center = false)
+	InterfaceManager.tween_quad_ease_in_out(panel, "skew:x", 9, 0.3)
 	
-	%CreateLobby.pressed.connect(
-		func(): 
-			%Screens.current_tab = 2
-			AudioManager.engage_track("dynamic_track_2", 5.0)
-			var style_box: StyleBoxFlat = %Screens.get_theme_stylebox("panel")
-			InterfaceManager.tween_quad_ease_out(style_box, "skew:x", 0, 0.3)
-	)
-	%JoinLobby.pressed.connect(
-		func(): 
-			%Screens.current_tab = 1
-			var style_box: StyleBoxFlat = %Screens.get_theme_stylebox("panel")
-			style_box.draw_center = true
-			InterfaceManager.tween_quad_ease_out(style_box, "skew:x", 0, 0.3)
-	)
-	%SearchBack.pressed.connect(
-		func(): 
-			%Screens.current_tab = 0
-			var style_box: StyleBoxFlat = %Screens.get_theme_stylebox("panel")
-			InterfaceManager.tween_quad_ease_out(style_box, "skew:x", 9, 0.3)
-	)
-	%CreatorBack.pressed.connect(
-		func(): 
-			%Screens.current_tab = 0
-			AudioManager.disengage_track("dynamic_track_2", 40.0)
-			var style_box: StyleBoxFlat = %Screens.get_theme_stylebox("panel")
-			InterfaceManager.tween_quad_ease_out(style_box, "skew:x", 9, 0.3)
-	)
-	%Leaderboard.pressed.connect(
-		func(): 
-			%Screens.current_tab = 3
-			AudioManager.engage_track("dynamic_track_3", 5.0)
-			var style_box: StyleBoxFlat = %Screens.get_theme_stylebox("panel")
-			InterfaceManager.tween_quad_ease_out(style_box, "skew:x", 0, 0.3)
-	)
-	%LeadeboardBack.pressed.connect(
-		func():
-			%Screens.current_tab = 0
-			var style_box: StyleBoxFlat = %Screens.get_theme_stylebox("panel")
-			InterfaceManager.tween_quad_ease_out(style_box, "skew:x", 9, 0.3)
-	)
+	button_map.pressed.connect(_button_map_pressed)
 	
 	%MapSize.tab_changed.connect(_change_lobby_setting.bind("map_size"))
 	%CityAmount.tab_changed.connect(_change_lobby_setting.bind("city_amount"))
 	%RoadConnections.tab_changed.connect(_change_lobby_setting.bind("road_connections"))
-	%Rebuild.pressed.connect(func(): rebuild_clicked.emit(curr_game_settings))
-	
-	%InitLobby.pressed.connect(func(): create_lobby.emit())
-	%QuickPlay.pressed.connect(func(): join_lobby.emit(1))
+	%QuickPlayB.pressed.connect(func(): join_lobby.emit(1))
 	
 	Steam.requestLobbyList()
-	
-	%Refresh.pressed.connect(Steam.requestLobbyList)
 	
 	Steam.lobby_match_list.connect(_load_lobbies)
 
@@ -82,6 +39,35 @@ func show_and_reset() -> void:
 	%StatsList.update_stats()
 	show()
 	%Screens.current_tab = 0
+
+func _button_map_pressed(title: String, parent_title: String) -> void:
+	if parent_title == "" and title != "Hover Me!":
+		var style_box: StyleBoxFlat = %Screens.get_theme_stylebox("panel")
+		InterfaceManager.tween_quad_ease_out(style_box, "skew:x", 0, 0.3)
+	elif title == "Back":
+		var style_box: StyleBoxFlat = %Screens.get_theme_stylebox("panel")
+		InterfaceManager.tween_quad_ease_out(style_box, "skew:x", 9, 0.3)
+	
+	match title:
+		"Create Game":
+			%Screens.current_tab = 2
+			AudioManager.engage_track("dynamic_track_2", 5.0)
+		"Join Game":
+			%Screens.current_tab = 1
+		"Leaderboard":
+			%Screens.current_tab = 3
+			AudioManager.engage_track("dynamic_track_3", 5.0)
+		"Start":
+			create_lobby.emit()
+		"Rebuild":
+			rebuild_clicked.emit(curr_game_settings)
+		"Refresh":
+			Steam.requestLobbyList()
+		"Back":
+			%Screens.current_tab = 0
+			
+			if parent_title == "Join Game":
+				AudioManager.disengage_track("dynamic_track_2", 40.0)
 
 func _load_lobbies(lobbies: Array) -> void:
 	curr_lobbies = lobbies
