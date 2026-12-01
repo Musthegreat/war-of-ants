@@ -1,4 +1,5 @@
 extends Control
+class_name main_menu
 
 @onready var button_map: ButtonMap = $ButtonMap
 
@@ -41,7 +42,7 @@ func show_and_reset() -> void:
 	%Screens.current_tab = 0
 
 func _button_map_pressed(title: String, parent_title: String) -> void:
-	if parent_title == "" and title != "Hover Me!":
+	if parent_title == "":
 		var style_box: StyleBoxFlat = %Screens.get_theme_stylebox("panel")
 		InterfaceManager.tween_quad_ease_out(style_box, "skew:x", 0, 0.3)
 	elif title == "Back":
@@ -65,9 +66,13 @@ func _button_map_pressed(title: String, parent_title: String) -> void:
 			Steam.requestLobbyList()
 		"Back":
 			%Screens.current_tab = 0
-			
 			if parent_title == "Join Game":
 				AudioManager.disengage_track("dynamic_track_2", 40.0)
+		"Profile":
+			InterfaceManager.user_profile.show_user(Steam.getSteamID())
+			%Screens.current_tab = 0
+			var style_box: StyleBoxFlat = %Screens.get_theme_stylebox("panel")
+			InterfaceManager.tween_quad_ease_out(style_box, "skew:x", 9, 0.3)
 
 func _load_lobbies(lobbies: Array) -> void:
 	curr_lobbies = lobbies

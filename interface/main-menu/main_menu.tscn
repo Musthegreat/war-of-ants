@@ -114,15 +114,23 @@ parent_title = "Join Game"
 show_on_start = false
 metadata/_custom_type_script = "uid://bxhj3111k6op3"
 
-[sub_resource type="Resource" id="Resource_bdr0e"]
+[sub_resource type="Resource" id="Resource_cegan"]
 script = ExtResource("9_y10io")
-title = "Hover Me!"
-tooltip = "These are buttons, try dragging them around and 
-click them when youre ready."
-destroy_on_click = true
-is_back_button = true
-spawn_offset_position = Vector2(326, 298)
+title = "Profile"
+tooltip = "Check your profile and stats"
+spawn_offset_position = Vector2(106, 264)
 metadata/_custom_type_script = "uid://bxhj3111k6op3"
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_d73cm"]
+normal = Vector2(-1, 0)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_bdr0e"]
+normal = Vector2(0, 1)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_ie8as"]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_y10io"]
+normal = Vector2(1, 0)
 
 [node name="MainMenu" type="Control" unique_id=271386448]
 layout_mode = 3
@@ -362,5 +370,23 @@ theme_override_font_sizes/font_size = 21
 
 [node name="ButtonMap" parent="." unique_id=2134652921 instance=ExtResource("5_26kce")]
 material = SubResource("ShaderMaterial_26kce")
-buttons = Array[ExtResource("9_y10io")]([SubResource("Resource_ugoop"), SubResource("Resource_27cqi"), SubResource("Resource_dfkrl"), SubResource("Resource_2afal"), SubResource("Resource_upsik"), SubResource("Resource_deqxm"), SubResource("Resource_y10io"), SubResource("Resource_d73cm"), SubResource("Resource_074og"), SubResource("Resource_bdr0e")])
-connections = Array[Vector2i]([Vector2i(0, 2), Vector2i(1, 2), Vector2i(0, 3), Vector2i(1, 4), Vector2i(2, 5), Vector2i(1, 6), Vector2i(1, 7), Vector2i(2, 8)])
+buttons = Array[ExtResource("9_y10io")]([SubResource("Resource_ugoop"), SubResource("Resource_27cqi"), SubResource("Resource_dfkrl"), SubResource("Resource_2afal"), SubResource("Resource_upsik"), SubResource("Resource_deqxm"), SubResource("Resource_y10io"), SubResource("Resource_d73cm"), SubResource("Resource_074og"), SubResource("Resource_cegan")])
+connections = Array[Vector2i]([Vector2i(0, 2), Vector2i(1, 2), Vector2i(0, 3), Vector2i(1, 4), Vector2i(2, 5), Vector2i(1, 6), Vector2i(1, 7), Vector2i(2, 8), Vector2i(0, 9)])
+
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=1447464096]
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="StaticBody2D" unique_id=645990394]
+position = Vector2(1152, 318)
+shape = SubResource("WorldBoundaryShape2D_d73cm")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="StaticBody2D" unique_id=2028896306]
+position = Vector2(553, 0)
+shape = SubResource("WorldBoundaryShape2D_bdr0e")
+
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="StaticBody2D" unique_id=335292187]
+position = Vector2(556, 648)
+shape = SubResource("WorldBoundaryShape2D_ie8as")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1734367809]
+position = Vector2(0, 342)
+shape = SubResource("WorldBoundaryShape2D_y10io")

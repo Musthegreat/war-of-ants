@@ -3,6 +3,9 @@ class_name ButtonMap
 
 signal pressed(title: String, parent_title: String)
 
+@export var start_setup_on_ready: bool = true
+@export_flags_2d_physics var physics_layer: int = 1
+
 @export var buttons: Array[MapButtonDefinition]
 @export var connections: Array[Vector2i]
 
@@ -30,6 +33,8 @@ func _setup_buttons() -> void:
 		
 		add_child(new_button)
 		created_buttons[button] = new_button
+		new_button.collision_layer = physics_layer
+		new_button.collision_mask = physics_layer
 		new_button.setup(button)
 		new_button.pressed.connect(_button_pressed)
 		new_button.destroyed.connect(func(): created_buttons.erase(button))

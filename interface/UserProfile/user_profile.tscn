@@ -1,6 +1,16 @@
 [gd_scene format=3 uid="uid://dh4v2ojnbaycd"]
 
 [ext_resource type="Script" uid="uid://bttur0p5c5fv5" path="res://interface/UserProfile/user_profile.gd" id="1_t6tl8"]
+[ext_resource type="Shader" uid="uid://dbcxshwbcr8y1" path="res://interface/shaders/floyd_dither.gdshader" id="1_w04wf"]
+[ext_resource type="Texture2D" uid="uid://bp4qfcj6gcdw6" path="res://popouticon.png" id="2_c28vg"]
+[ext_resource type="PackedScene" uid="uid://bauo2gei2n0sf" path="res://interface/button-map/button_map.tscn" id="2_tisdy"]
+[ext_resource type="Script" uid="uid://bxhj3111k6op3" path="res://interface/button-map/button/map_button_definition.gd" id="3_c28vg"]
+[ext_resource type="Script" uid="uid://u2qj5ybxlmrr" path="res://interface/marquee_label/marquee_label.gd" id="3_gvsqj"]
+[ext_resource type="Shader" uid="uid://bn3s5qm04k584" path="res://interface/shaders/invert_bandw.gdshader" id="3_qwkpp"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pra6k"]
+shader = ExtResource("1_w04wf")
+shader_parameter/use_screen = true
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_t6tl8"]
 content_margin_left = 0.0
@@ -13,21 +23,71 @@ corner_detail = 5
 [sub_resource type="LabelSettings" id="LabelSettings_pra6k"]
 font_size = 24
 
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_t6tl8"]
+[sub_resource type="LabelSettings" id="LabelSettings_0usr8"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_c28vg"]
+shader = ExtResource("3_qwkpp")
+
+[sub_resource type="Resource" id="Resource_c28vg"]
+script = ExtResource("3_c28vg")
+title = "player"
+no_drag = true
+no_push = true
+spawn_offset_position = Vector2(181.5, 196)
+texture = ExtResource("2_c28vg")
+metadata/_custom_type_script = "uid://bxhj3111k6op3"
+
+[sub_resource type="Resource" id="Resource_pra6k"]
+script = ExtResource("3_c28vg")
+title = "wins"
+parent_title = "player"
+spawn_offset_position = Vector2(87.5, 56)
+metadata/_custom_type_script = "uid://bxhj3111k6op3"
+
+[sub_resource type="Resource" id="Resource_qb46y"]
+script = ExtResource("3_c28vg")
+title = "losses"
+parent_title = "player"
+spawn_offset_position = Vector2(279.5, 73)
+metadata/_custom_type_script = "uid://bxhj3111k6op3"
+
+[sub_resource type="Resource" id="Resource_w04wf"]
+script = ExtResource("3_c28vg")
+title = "total"
+parent_title = "player"
+spawn_offset_position = Vector2(260.5, 289)
+metadata/_custom_type_script = "uid://bxhj3111k6op3"
+
+[sub_resource type="Resource" id="Resource_qwkpp"]
+script = ExtResource("3_c28vg")
+title = "w/l ratio"
+parent_title = "player"
+spawn_offset_position = Vector2(74.5, 259)
+metadata/_custom_type_script = "uid://bxhj3111k6op3"
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_qwkpp"]
+normal = Vector2(1, 0)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_w04wf"]
+normal = Vector2(-1, 0)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_gvsqj"]
+normal = Vector2(0, 1)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_bttuy"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qwkpp"]
 content_margin_left = 4.0
-content_margin_top = 0.0
+content_margin_top = 4.0
 content_margin_right = 4.0
-content_margin_bottom = 0.0
-color = Color(1, 1, 1, 1)
-
-[sub_resource type="LabelSettings" id="LabelSettings_t6tl8"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pra6k"]
-content_margin_left = 5.0
-content_margin_top = 5.0
-content_margin_right = 5.0
-content_margin_bottom = 5.0
-bg_color = Color(0, 0, 0, 1)
+content_margin_bottom = 4.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.48, 0.48, 0.48, 0)
+corner_detail = 5
 
 [node name="UserProfile" type="Control" unique_id=1125584943]
 layout_mode = 3
@@ -36,9 +96,21 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("1_t6tl8")
 
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1835870795]
+material = SubResource("ShaderMaterial_pra6k")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_force_pass_scroll_events = false
+
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=11986049]
+custom_maximum_size = Vector2(375, 480)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -74,101 +146,63 @@ text = "User Name"
 label_settings = SubResource("LabelSettings_pra6k")
 vertical_alignment = 2
 
-[node name="RichTextLabel" type="RichTextLabel" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer2" unique_id=1936231057]
+[node name="Status" type="RichTextLabel" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer2" unique_id=1936231057]
 layout_mode = 2
 size_flags_horizontal = 3
 bbcode_enabled = true
-text = "status: [color=green]In-Game[/color]"
+text = "status: In game"
 horizontal_alignment = 2
+vertical_alignment = 1
 
-[node name="HSeparator" type="HSeparator" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=1673140559]
-layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxLine_t6tl8")
-
-[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=403511512]
+[node name="HSeparator" type="HSeparator" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=1019099071]
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=2063425523]
-custom_minimum_size = Vector2(150, 150)
+[node name="MarqueeLabel" type="BoxContainer" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=762821433]
+custom_minimum_size = Vector2(0, 30)
+clip_contents = true
 layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 0
+script = ExtResource("3_gvsqj")
+label_settings = SubResource("LabelSettings_0usr8")
+minimum_size = Vector2(10, 30)
+message = "\"This is my marquee message that i am writing into the cool and hip marquee label 😇\""
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=29097619]
+[node name="HBoxContainer" type="Control" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=1470083098]
 layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Label2" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=626244944]
-layout_mode = 2
-size_flags_horizontal = 0
-text = "Badges & Achievements"
-label_settings = SubResource("LabelSettings_t6tl8")
-
-[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=1915244237]
-layout_mode = 2
-size_flags_horizontal = 4
-
-[node name="Badge" type="ColorRect" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer" unique_id=527051720]
-custom_minimum_size = Vector2(50, 50)
-custom_maximum_size = Vector2(50, 50)
-layout_mode = 2
-size_flags_horizontal = 3
-color = Color(0.47866166, 0.47866172, 0.47866166, 1)
-
-[node name="Badge2" type="ColorRect" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer" unique_id=1271191132]
-custom_minimum_size = Vector2(50, 50)
-custom_maximum_size = Vector2(50, 50)
-layout_mode = 2
-size_flags_horizontal = 3
-color = Color(0.47866166, 0.47866172, 0.47866166, 1)
-
-[node name="Badge3" type="ColorRect" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer" unique_id=209661207]
-custom_minimum_size = Vector2(50, 50)
-custom_maximum_size = Vector2(50, 50)
-layout_mode = 2
-size_flags_horizontal = 3
-color = Color(0.47866166, 0.47866172, 0.47866166, 1)
-
-[node name="HBoxContainer2" type="HBoxContainer" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=403075072]
-layout_mode = 2
-
-[node name="Badge" type="ColorRect" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=2106050716]
-custom_minimum_size = Vector2(50, 50)
-custom_maximum_size = Vector2(50, 50)
-layout_mode = 2
-size_flags_horizontal = 3
-color = Color(0.47866166, 0.47866172, 0.47866166, 1)
-
-[node name="Badge2" type="ColorRect" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=1847499458]
-custom_minimum_size = Vector2(50, 50)
-custom_maximum_size = Vector2(50, 50)
-layout_mode = 2
-size_flags_horizontal = 3
-color = Color(0.47866166, 0.47866172, 0.47866166, 1)
-
-[node name="Badge3" type="ColorRect" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=361039592]
-custom_minimum_size = Vector2(50, 50)
-custom_maximum_size = Vector2(50, 50)
-layout_mode = 2
-size_flags_horizontal = 3
-color = Color(0.47866166, 0.47866172, 0.47866166, 1)
-
-[node name="RichTextLabel" type="RichTextLabel" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=597418707]
-layout_mode = 2
-size_flags_horizontal = 3
 size_flags_vertical = 3
-mouse_force_pass_scroll_events = false
-theme_override_styles/normal = SubResource("StyleBoxFlat_pra6k")
-bbcode_enabled = true
-text = "\"hey whats up 😇.\"
 
-                    # STATISTICS #
-[color=green]Wins: 100[/color] 	
-[color=red]Losses: 150000[/color]
-[wave]w/l Ratio: 2.5e4[/wave]
+[node name="BackBufferCopy" type="BackBufferCopy" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1270768747]
+copy_mode = 2
 
-# root > end of log file."
+[node name="ButtonMap" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=2134652921 instance=ExtResource("2_tisdy")]
+visibility_layer = 2
+material = SubResource("ShaderMaterial_c28vg")
+start_setup_on_ready = false
+physics_layer = 2
+buttons = Array[ExtResource("3_c28vg")]([SubResource("Resource_c28vg"), SubResource("Resource_pra6k"), SubResource("Resource_qb46y"), SubResource("Resource_w04wf"), SubResource("Resource_qwkpp")])
+connections = Array[Vector2i]([Vector2i(0, 1), Vector2i(0, 2), Vector2i(0, 3), Vector2i(0, 4)])
 
-[node name="Button" type="Button" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=859629383]
+[node name="StaticBody2D" type="StaticBody2D" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1947386250]
+collision_layer = 2
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/StaticBody2D" unique_id=611578774]
+position = Vector2(-0.5, 272)
+shape = SubResource("WorldBoundaryShape2D_qwkpp")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/StaticBody2D" unique_id=524215107]
+position = Vector2(364.5, 248)
+shape = SubResource("WorldBoundaryShape2D_w04wf")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/StaticBody2D" unique_id=598237990]
+position = Vector2(192.5, 0)
+shape = SubResource("WorldBoundaryShape2D_gvsqj")
+
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/StaticBody2D" unique_id=1462050742]
+position = Vector2(181.5, 362)
+shape = SubResource("WorldBoundaryShape2D_bttuy")
+
+[node name="Close" type="Button" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=859629383]
 layout_mode = 2
-text = "Close"
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_qwkpp")
+text = "Done"

@@ -5,7 +5,9 @@ signal pressed(curr: ButtonMapButton)
 signal destroyed()
 
 @onready var button: TweenedButton = $Button
-@onready var label: Label = $PanelContainer/Label
+@onready var label: Label = $LabelHighlight/Label
+@onready var label_highlight: PanelContainer = $LabelHighlight
+@onready var texture_rect: TextureRect = $TextureRect
 
 var curr_definition: MapButtonDefinition
 var is_dragging: bool = false
@@ -13,10 +15,23 @@ var is_dragging: bool = false
 func setup(definition: MapButtonDefinition) -> void:
 	curr_definition = definition
 	
-	position = position + definition.spawn_offset_position
-	
-	label.text = definition.title
+	if definition.spawn_offset_position:
+		position = definition.spawn_offset_position
 	button.tooltip_text = definition.tooltip
+	
+	if !definition.texture:
+		label.text = definition.title
+	else:
+		label_highlight.queue_free()
+		
+		texture_rect.texture = definition.texture
+		button.size = definition.texture.get_size()
+		button.set_anchors_preset(Control.PRESET_CENTER)
+		button.set_position(Vector2(definition.texture.get_size() * -0.5))
+		button.flat = true
+	
+	if definition.no_push:
+		freeze = true
 	
 	button.fully_pressed.connect(
 		func():
@@ -42,6 +57,9 @@ func cull(parent_title: String, back_button: bool) -> void:
 		queue_free()
 
 func _physics_process(_delta: float) -> void:
+	if curr_definition.no_drag:
+		return
+	
 	if is_dragging:
 		var mouse := get_viewport().get_mouse_position()
 		var dist: float = global_position.distance_to(mouse)

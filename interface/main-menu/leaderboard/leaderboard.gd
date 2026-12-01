@@ -15,7 +15,7 @@ func _ready() -> void:
 	
 	%ScoreList.item_clicked.connect(
 		func(index: int, _at_position: Vector2, _mouse_button_index: int):
-			Steam.activateGameOverlayToUser("stats", leaderboard_wins_last[index]["steam_id"])
+			InterfaceManager.user_profile.show_user(leaderboard_wins_last[index]["steam_id"])
 	)
 
 func _on_leaderboard_find_result(leaderboard_handle: int, found: int) -> void:
@@ -54,24 +54,3 @@ func get_avatar(steam_id: int) -> Texture2D:
 	var avatar := ImageTexture.create_from_image(image)
 	avatar.set_size_override(Vector2i(32, 32))
 	return avatar
-
-#public static Texture2D GetAvatar(CSteamID id)
-#{
-	 #// See docs for when this is valid. Also for other sizes.
-	 #int avatar_id = SteamFriends.GetMediumFriendAvatar(id);
-	 #Texture2D avatar = null;
-	 #if (!SteamUtils.GetImageSize(avatar_id, out uint width, out uint height)
-				#&& width > 0
-				#&& height > 0)
-	 #{
-		  #var image = new byte[width * height * 4];
-		  #SteamUtils.GetImageRGBA(avatar_id, image, (int)(width * height * 4));
-		  #avatar = new Texture2D((int)width, (int)height, TextureFormat.RGBA32, false, true);
-		  #avatar.LoadRawTextureData(image);
-		  #// Unity expects texture data to start from "bottom", so avatar
-		  #// will be upside down. You could change the pixels here to fix it.
-#
-		  #avatar.Apply();
-	 #}
-	 #return avatar;
-#}

@@ -11,6 +11,8 @@ const CITY = preload("uid://cjxxvr2jbidvq")
 const ROAD = preload("uid://darqwm76he5cd")
 
 func _ready() -> void:
+	InterfaceManager.user_profile = %UserProfile
+	
 	Steam.user_stats_received.connect(write_stats)
 	Steam.leaderboard_score_uploaded.connect(
 		func(success: bool, _this_handle: int, _this_score: Dictionary):

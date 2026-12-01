@@ -178,11 +178,12 @@ mouse_filter = 1
 unique_name_in_owner = true
 visible = false
 
-[node name="UpgradePopup" parent="InterfaceLayer" unique_id=642045077 instance=ExtResource("7_4c57u")]
+[node name="UserProfile" parent="InterfaceLayer" unique_id=1125584943 instance=ExtResource("14_cegan")]
 unique_name_in_owner = true
 visible = false
 
-[node name="UserProfile" parent="InterfaceLayer" unique_id=1125584943 instance=ExtResource("14_cegan")]
+[node name="UpgradePopup" parent="InterfaceLayer" unique_id=642045077 instance=ExtResource("7_4c57u")]
+unique_name_in_owner = true
 visible = false
 
 [node name="SettingsMenu" parent="InterfaceLayer" unique_id=1130391688 instance=ExtResource("12_2cqfq")]
