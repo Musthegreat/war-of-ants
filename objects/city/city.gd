@@ -168,6 +168,8 @@ func tick() -> void:
 		if data.ownership != "":
 			data.troops += troops_per_tick
 			notif_send_troops.rpc(data.troops, false)
+			
+			Variables.game.stats[data.ownership].troops_produced += troops_per_tick
 
 func combat_tick() -> void:
 	troops_against_city[data.ownership] = data.troops
@@ -181,6 +183,12 @@ func combat_tick() -> void:
 			
 			attack_amount += enemy_team[other_team] / (10 + defence_boost)
 			troops_against_city[team] -= attack_amount
+			
+			if other_team != "":
+				Variables.game.stats[other_team].damage_delt += enemy_team[other_team] / (10 + defence_boost)
+			
+			if team != "":
+				Variables.game.stats[team].damage_taken += attack_amount
 		
 		if data.ownership == team:
 			data.troops = troops_against_city[team]
@@ -188,10 +196,13 @@ func combat_tick() -> void:
 	var culled_contestants: Dictionary[String, int]
 	for team in troops_against_city.keys():
 		if troops_against_city[team] <= 0:
-			if team != "":
-				pass
-				#city_manager.recount_troops.rpc_id(Variables.game.players[team][0][0])
-			continue
+			if team == "":
+				continue
+			
+			if team == data.ownership:
+				if data.type == TYPE.capital:
+					Variables.game.stats[team].capitals_lost += 1
+				Variables.game.stats[team].cities_lost += 1
 		else:
 			culled_contestants[team] = troops_against_city[team]
 	
@@ -199,6 +210,12 @@ func combat_tick() -> void:
 	
 	if troops_against_city.size() == 1:
 		for winner in troops_against_city.keys():
+			if winner != data.ownership:
+				if data.type == TYPE.capital:
+					Variables.game.stats[winner].capitals_captured += 1
+				
+				Variables.game.stats[winner].cities_captured += 1
+			
 			sync_city.rpc(winner, data.type, troops_against_city[winner])
 			end_combat.rpc()
 	else:
@@ -310,7 +327,7 @@ func _process(_delta: float) -> void:
 		%Label.push_outline_color(Color.BLACK)
 		%Label.push_outline_size(17)
 		%Label.push_color(TEAM_COLORS[data.ownership])
-		%Label.append_text(str(int(round(troop_text_visual_goal))))
+		%Label.append_text(_num_to_string(round(int(troop_text_visual_goal))))
 		%Label.pop_all()
 
 @rpc("authority", "call_local", "reliable")
@@ -327,16 +344,16 @@ func _resolve_combat_label(culled_contestants: Dictionary) -> void:
 		%Label.push_color(TEAM_COLORS[contestants])
 		if %Label.get_parsed_text() == "":
 			if contestants == "":
-				%Label.append_text("neutral" + ": " + str(culled_contestants[contestants]))
+				%Label.append_text("neutral" + ": " + str(_num_to_string(culled_contestants[contestants])))
 			else:
-				%Label.append_text(contestants + ": " + str(culled_contestants[contestants]))
+				%Label.append_text(contestants + ": " + str(_num_to_string(culled_contestants[contestants])))
 		else:
 			if contestants == "":
 				%Label.newline()
-				%Label.append_text("neutral" + ": " + str(culled_contestants[contestants]))
+				%Label.append_text("neutral" + ": " + str(_num_to_string(culled_contestants[contestants])))
 			else:
 				%Label.newline()
-				%Label.append_text(contestants + ": " + str(culled_contestants[contestants]))
+				%Label.append_text(contestants + ": " + str(_num_to_string(culled_contestants[contestants])))
 	
 	%Label.pop_all()
 
@@ -347,3 +364,18 @@ func change_color(color: Color) -> void:
 			shader.albedo_color = color
 	
 	%Planet.get_surface_override_material(0).albedo_color = color
+
+func _num_to_string(num: int) -> String:
+	if num >= 1000000000000:
+		return str(snapped(num / 1000000000000.0, 0.1)) + "T"
+	
+	if num >= 1000000000:
+		return str(snapped(num / 1000000000.0, 0.1)) + "B"
+	
+	if num >= 1000000:
+		return str(snapped(num / 1000000.0, 0.1)) + "M"
+	
+	if num >= 1000:
+		return str(snapped(num / 1000.0, 0.1)) + "K"
+	
+	return str(num)

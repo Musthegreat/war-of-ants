@@ -4,6 +4,7 @@ class_name CityManager
 signal ran_out_of_armies()
 signal announce_winner(winning_team: String)
 
+@onready var main_menu: MainMenu = %MainMenu
 @onready var input_manager: SelectionManager = $"../InputManager"
 @onready var road_manager: RoadManager = $"../RoadManager"
 @onready var pathfinding := CustomAStar2D.new()
@@ -14,7 +15,6 @@ const MAP_SCALE := Vector2(160, 126)
 const MAX_ARMY_COUNT: int = 20
 
 var army_count: int = 1
-
 var cities_by_team: Dictionary = {
 	"red": [],
 	"blue": [],
@@ -22,9 +22,7 @@ var cities_by_team: Dictionary = {
 	"yellow": [],
 	"orange": []
 }
-
 var spawn_points: Dictionary
-
 var city_selections: Array
 var neighboring_cities: Array
 
@@ -138,6 +136,7 @@ func set_spawn_points() -> void:
 		if spawn_points[team] == -1:
 			continue
 		
+		print("spawn point found")
 		find_city(spawn_points[team]).sync_city.rpc(team, City.TYPE.capital)
 	
 	organize_cities_by_team.rpc()
@@ -168,7 +167,7 @@ func recount_troops() -> void:
 	
 	army_count = curr_army_count
 
-@rpc("authority", "call_local", "unreliable")
+@rpc("authority", "call_local", "unreliable_ordered")
 func organize_cities_by_team() -> void:
 	for team in cities_by_team.keys():
 		cities_by_team[team].clear()
@@ -177,7 +176,7 @@ func organize_cities_by_team() -> void:
 		if city.data.ownership != "":
 			cities_by_team[city.data.ownership].append(city)
 	
-	%GameMenu.update_player_board()
+	main_menu.game_menu.update_player_board()
 	
 	if multiplayer.is_server():
 		var city_count: float = get_child_count()
@@ -220,6 +219,7 @@ func update_fog_of_war() -> void:
 	var team: String = Variables.my_team
 	if team == "":
 		for spectator in Variables.game.spectators:
+			print(spectator)
 			if multiplayer.get_unique_id() == spectator[0]:
 				for city: City in get_children():
 					city.change_color(City.TEAM_COLORS[city.data.ownership])
@@ -246,6 +246,10 @@ func update_fog_of_war() -> void:
 func city_tick() -> void:
 	for city: City in get_children():
 		city.tick()
+
+func reset_map() -> void:
+	Variables.game.map = MapGenerator.generate_map(MapGenerator.SIZE.small, MapGenerator.CONNECTIONS.min, MapGenerator.AMOUNT.min)
+	build_map()
 
 func build_map() -> void:
 	for city in get_children():

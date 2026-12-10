@@ -4,85 +4,101 @@ class_name Main
 @onready var city_manager: CityManager = $CityManager
 @onready var road_manager: RoadManager = $RoadManager
 @onready var network: Network = $network
-
-const MAP_SCALE := Vector2(200, 170)
-
-const CITY = preload("uid://cjxxvr2jbidvq")
-const ROAD = preload("uid://darqwm76he5cd")
+@onready var main_menu: MainMenu = %MainMenu
 
 func _ready() -> void:
-	InterfaceManager.user_profile = %UserProfile
+	Steam.user_stats_received.connect(_write_stats)
 	
-	Steam.user_stats_received.connect(write_stats)
-	Steam.leaderboard_score_uploaded.connect(
-		func(success: bool, _this_handle: int, _this_score: Dictionary):
-			print(success)
-	)
+	city_manager.ran_out_of_armies.connect(_announce_loss.rpc)
+	city_manager.announce_winner.connect(func(team): _announce_winner.rpc(team))
 	
-	city_manager.ran_out_of_armies.connect(announce_loss.rpc)
-	city_manager.announce_winner.connect(func(team): announce_winner.rpc(team))
+	main_menu.create_lobby.connect(_host_game)
+	main_menu.join_lobby.connect(_join_lobby)
 	
-	%MainMenu.create_lobby.connect(_host_game)
-	%MainMenu.join_lobby.connect(
-		func(lobby_id: int):
-			if !ProjectSettings.get_setting("steam/initialization/initialize_on_startup"):
-				print("join lobby")
-				network.join()
-				%MainMenu.hide()
-				%GameMenu.show()
-				%Loading.show()
-			else:
-				print(lobby_id)
-				network.steam_join(lobby_id)
-				%MainMenu.hide()
-				%GameMenu.show()
-				%Loading.show()
-	)
-	%MainMenu.rebuild_clicked.connect(
+	main_menu.game_menu.game_started.connect(_start_game)
+	main_menu.game_restarted.connect(_restart_game)
+	
+	main_menu.game_over.left_lobby.connect(_leave_game)
+	main_menu.left_lobby.connect(_leave_game)
+	
+	multiplayer.server_disconnected.connect(_force_quit_game)
+	
+	main_menu.game_over.recreate_map.connect(city_manager.reset_map)
+	main_menu.rebuild_clicked.connect(
 		func(game_settings: Dictionary):
-			Variables.game.map = MapGenerator.generate_map(game_settings["map_size"], game_settings["road_connections"], game_settings["city_amount"])
-			build_map()
+			if !Variables.game.is_game_running:
+				Variables.game.map = MapGenerator.generate_map(game_settings["map_size"], game_settings["road_connections"], game_settings["city_amount"])
+				city_manager.build_map()
 	)
-	%GameOver.close_menu.connect(restart_game)
 	
-	Variables.game.map = MapGenerator.generate_map(MapGenerator.SIZE.small, MapGenerator.CONNECTIONS.min, MapGenerator.AMOUNT.min)
-	build_map()
+	city_manager.reset_map()
 
-func restart_game() -> void:
-	#refresh leaderboards
+func _start_game() -> void:
+	network.start_game()
+
+func _restart_game() -> void:
+	network.restart_game()
+
+func _leave_game() -> void:
+	Variables.curr_game_state = Variables.GAME_STATES.NOT_IN_LOBBY
+	Variables.players_in_lobby.clear()
+	Variables.game = Game.new()
+	Variables.game_time = 0
+	
 	Steam.findLeaderboard("Wins Leaderboard")
 	
 	city_manager.cleanup()
 	road_manager.cleanup()
-	%GameMenu.cleanup()
-	%MainMenu.show_and_reset()
-	Variables.game.map = MapGenerator.generate_map(MapGenerator.SIZE.small, MapGenerator.CONNECTIONS.min, MapGenerator.AMOUNT.min)
-	build_map()
+	city_manager.reset_map()
 	
-	Steam.leaveLobby(network.lobby_id)
+	main_menu.game_menu.cleanup()
+	main_menu.show_start()
+	
+	network.tick.stop()
+	%UpgradePopup.hide()
+	
+	if multiplayer.multiplayer_peer is SteamMultiplayerPeer:
+		Steam.leaveLobby(network.lobby_id)
+	
+	multiplayer.multiplayer_peer.close()
 
-func build_map() -> void:
-	city_manager.build_map()
+func _force_quit_game() -> void:
+	_leave_game()
+	%CantCreate.notify()
 
 func _host_game() -> void:
 	print("host game")
-	%MainMenu.hide()
-	%GameMenu.show()
+	Variables.curr_game_state = Variables.GAME_STATES.IN_LOBBY
+	
+	main_menu.game_menu.show()
 	
 	if ProjectSettings.get_setting("steam/initialization/initialize_on_startup"):
 		network.steam_host()
 	else:
 		network.host()
 
+func _join_lobby(lobby_id: int) -> void:
+	Variables.curr_game_state = Variables.GAME_STATES.IN_LOBBY
+	if !ProjectSettings.get_setting("steam/initialization/initialize_on_startup"):
+		print("join lobby")
+		network.join()
+		main_menu.game_menu.show()
+		%Loading.show()
+	else:
+		print(lobby_id)
+		network.steam_join(lobby_id)
+		main_menu.game_menu.show()
+		%Loading.show()
+
 @rpc("any_peer", "call_local", "reliable")
-func announce_loss(loser_id: int = -1) -> void:
+func _announce_loss(loser_id: int = -1) -> void:
 	if loser_id == -1:
 		loser_id = multiplayer.get_remote_sender_id()
 	
 	if multiplayer.get_unique_id() == loser_id:
 		Variables.my_team = ""
 		
-		%GameMenu.transition_to_spectator()
+		main_menu.game_menu.transition_to_spectator()
 	
 	Variables.game.players[Variables.game.find_players_team(loser_id)] = []
 	Variables.game.spectators.append([loser_id, Steam.getSteamID()])
@@ -95,7 +111,7 @@ func announce_loss(loser_id: int = -1) -> void:
 	city_manager.organize_cities_by_team()
 
 @rpc("authority", "call_local", "reliable")
-func announce_winner(winning_team: String) -> void:
+func _announce_winner(winning_team: String) -> void:
 	network._end_game_notification.rpc(Variables.game.players[winning_team][0][1])
 
 var updating_stats: bool = false
@@ -110,7 +126,7 @@ func update_stats(winner_id: int) -> void:
 	
 	Steam.requestUserStats(Steam.getSteamID())
 
-func write_stats(_game_id: int, _result: int, user_id: int) -> void:
+func _write_stats(_game_id: int, _result: int, user_id: int) -> void:
 	if !updating_stats:
 		return
 	

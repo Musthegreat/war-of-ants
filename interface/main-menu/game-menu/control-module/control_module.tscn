@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://co4r53ydv1jt4"]
 
-[ext_resource type="Script" uid="uid://dafeululpuhke" path="res://interface/game-menu/control-module/control_module.gd" id="1_x1ypg"]
+[ext_resource type="Script" uid="uid://dafeululpuhke" path="res://interface/main-menu/game-menu/control-module/control_module.gd" id="1_x1ypg"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_8xmes"]
 font_color = Color(0, 0, 0, 1)
@@ -63,13 +63,6 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxEmpty_x1ypg")
-
-[node name="SelectionAmount" type="Label" parent="VBoxContainer" unique_id=2116127105]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-text = "Select Troops"
-horizontal_alignment = 1
 
 [node name="KeybindContainer" type="PanelContainer" parent="." unique_id=985723388]
 unique_name_in_owner = true

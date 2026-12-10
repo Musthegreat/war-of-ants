@@ -4,6 +4,13 @@ class_name Game
 var is_game_running: bool = false
 
 var map := Map.new()
+var stats: Dictionary[String, Stats] = {
+	"red": Stats.new(),
+	"blue": Stats.new(),
+	"green": Stats.new(),
+	"yellow": Stats.new(),
+	"orange": Stats.new()
+}
 var players_required: int = 2
 var players: Dictionary = {
 	"red": [],
@@ -15,13 +22,14 @@ var players: Dictionary = {
 var max_order_amount: int = 3
 var spectators: Array
 
-func assign_player_to_team(peer_id: int, steam_id: int = -1) -> void:
+func assign_player_to_team(peer_id: int, steam_id: int = -1) -> bool:
 	var empty_team: String = find_empty_team()
 	if empty_team == "":
 		printerr("cant assign player to team, lobby is full")
-		return
+		return false
 	
 	players[empty_team].append([peer_id, steam_id])
+	return true
 
 func get_player_count() -> int:
 	var count: int = 0
@@ -63,3 +71,7 @@ func get_last_remaining_player() -> Array:
 		else:
 			return players[team]
 	return []
+
+func _init(old_map: Map = null) -> void:
+	if old_map:
+		map = old_map

@@ -1,0 +1,64 @@
+[gd_scene format=3 uid="uid://bdpev15lpejlw"]
+
+[ext_resource type="Script" uid="uid://dqxhaq6ao8516" path="res://interface/main-menu/settings-menu/control-module-setting/control_module_setting.gd" id="1_0367g"]
+[ext_resource type="Script" uid="uid://c0vgus7hmei72" path="res://interface/tweened_classes/tweened_button.gd" id="2_5x35d"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5x35d"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.48, 0.48, 0.48, 0)
+corner_detail = 5
+
+[node name="ControlModuleSetting" type="VBoxContainer" unique_id=258542894]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_0367g")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1006075106]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 5
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer" unique_id=289708598]
+layout_mode = 2
+
+[node name="KeyBinding" type="Button" parent="MarginContainer/HBoxContainer" unique_id=1838067691]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_5x35d")
+text = "Q"
+script = ExtResource("2_5x35d")
+metadata/_custom_type_script = "uid://c0vgus7hmei72"
+
+[node name="SpinBox" type="SpinBox" parent="MarginContainer/HBoxContainer" unique_id=1767640660]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1000.0
+value = 50.0
+rounded = true
+allow_greater = true
+suffix = "units"
+
+[node name="CheckBox" type="CheckBox" parent="MarginContainer/HBoxContainer" unique_id=500958601]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+tooltip_text = "When percentage mode is turned on, a percentage of units 
+from each city is moved rather than a fixed amount."
+text = "Percent"

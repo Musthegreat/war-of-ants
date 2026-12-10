@@ -2,7 +2,47 @@
 
 [ext_resource type="Script" uid="uid://c12vcog8tkjl0" path="res://interface/button-map/button_map.gd" id="1_llo5j"]
 
+[sub_resource type="Shader" id="Shader_llo5j"]
+code = "shader_type canvas_item;
+uniform sampler2D screen_texture: hint_screen_texture, repeat_disable, filter_nearest;
+
+vec3 rgb_to_hsv(vec3 c) 
+{
+	vec4 k = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
+	vec4 p = mix(vec4(c.bg, k.wz), vec4(c.gb, k.xy), step(c.b, c.g));
+	vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
+	float d = q.x - min(q.w, q.y);
+	float e = 1.0e-10;
+	return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + e)), d / (q.x + e), q.x);
+}
+
+// Converts an HSV color back to RGB.
+//vec3 hsv_to_rgb(vec3 c) 
+//{
+	//vec4 k = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
+	//vec3 p = abs(fract(c.xxx + k.xyz) * 6.0 - k.www);
+	//return c.z * mix(k.xxx, clamp(p - k.xxx, 0.0, 1.0), c.y);
+//}
+
+void fragment() {
+	vec4 tex = texture(screen_texture, SCREEN_UV);
+	vec3 hsv = rgb_to_hsv(tex.rgb);
+	
+	if (hsv.b < 0.5) {
+		COLOR.rgb = vec3(1.0);
+	} else {
+		COLOR.rgb = vec3(0.0);
+	}
+	
+	//COLOR.rgb = vec3(hsv);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_uyfta"]
+shader = SubResource("Shader_llo5j")
+
 [node name="ButtonMap" type="Node2D" unique_id=2134652921]
+material = SubResource("ShaderMaterial_uyfta")
 script = ExtResource("1_llo5j")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1915434751]

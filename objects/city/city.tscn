@@ -53,7 +53,7 @@ radius = 0.482
 height = 129.85266
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_v861l"]
-radius = 0.8
+radius = 0.92830634
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_pra6k"]
 
@@ -371,7 +371,7 @@ mesh = SubResource("PlaneMesh_pra6k")
 surface_material_override/0 = SubResource("ShaderMaterial_px57n")
 
 [node name="LabelTexture" type="MeshInstance3D" parent="." unique_id=1505781582]
-transform = Transform3D(2.5, 0, 0, 0, -1.09278474e-07, -2.5, 0, 2.5, -1.09278474e-07, 0.388494, 0.6602304, 0.7675873)
+transform = Transform3D(2.5, 0, 0, 0, -1.09278474e-07, -2.5, 0, 2.5, -1.09278474e-07, 0.388494, -0.1257326, 0.7675873)
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_qb46y")
 surface_material_override/0 = SubResource("StandardMaterial3D_px57n")

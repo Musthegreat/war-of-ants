@@ -1,7 +1,5 @@
 extends Node
 
-var user_profile: UserProfile
-
 #region Delicious Flavors
 var invert_shader: ColorRect
 var is_inverted: bool = false

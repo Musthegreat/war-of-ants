@@ -3,6 +3,7 @@ shader_type canvas_item;
 const float lookupSize = 64.0;
 const float errorCarry = 0.5;
 uniform bool use_screen = true;
+uniform bool enabled = true;
 uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_nearest;
 
 vec3 getColor(vec2 coords, vec2 iResolution){
@@ -82,7 +83,12 @@ void fragment() {
 		finalBits.b = finalColor.b >= 0.5 ? 1.0 : 0.0;
 		yErrc = (finalColor - finalBits) * errorCarry;
 		
-		COLOR = vec4(finalBits, 1.0);
+		if (enabled == true) {
+			COLOR = vec4(finalBits, 1.0);
+		}
+		else {
+			COLOR = vec4(0.0);
+		}
 	}
 	
 }

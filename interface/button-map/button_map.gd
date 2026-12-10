@@ -15,10 +15,44 @@ const BUTTON_MAP_BUTTON = preload("uid://vldbocfxqb1n")
 
 var created_buttons: Dictionary[MapButtonDefinition, ButtonMapButton]
 
+func force_press(title: String, parent_title: String) -> void:
+	for button in get_children():
+		if button is ButtonMapButton:
+			if button.curr_definition.title == title and button.curr_definition.parent_title == parent_title:
+				for child in get_children():
+					if child is Camera2D:
+						continue
+					
+					if child == button:
+						continue
+					
+					child.cull(button.curr_definition.parent_title, button.curr_definition.is_back_button)
+				_create_children(button)
+
+func hide_button(title: String, parent_title: String, refresh: bool = false) -> void:
+	for button in buttons:
+		if button.title == title and button.parent_title == parent_title:
+			button.show_on_start = false
+			
+			if refresh:
+				_setup_buttons()
+			return
+
+func show_button(title: String, parent_title: String, refresh: bool = false) -> void:
+	for button in buttons:
+		if button.title == title and button.parent_title == parent_title:
+			button.show_on_start = true
+			
+			if refresh:
+				_setup_buttons()
+			return
+
 func _ready() -> void:
 	_setup_buttons()
 
 func _setup_buttons() -> void:
+	created_buttons.clear()
+	
 	for child in get_children():
 		if child is Camera2D:
 			continue

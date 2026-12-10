@@ -7,18 +7,11 @@
 [ext_resource type="Script" uid="uid://c27c4sjynac80" path="res://managers/city_manager.gd" id="4_7mycd"]
 [ext_resource type="Script" uid="uid://cdiybvkni85bh" path="res://objects/camera/map_camera_3d.gd" id="4_074og"]
 [ext_resource type="Script" uid="uid://cd5adllfrgw0e" path="res://managers/road_manager.gd" id="4_kek77"]
-[ext_resource type="PackedScene" uid="uid://gg2maf1v7g0c" path="res://interface/game-menu/game_menu.tscn" id="5_272bh"]
 [ext_resource type="PackedScene" uid="uid://boevushupoc56" path="res://interface/upgrade-popup/upgrade_popup.tscn" id="7_4c57u"]
 [ext_resource type="Script" uid="uid://s4eppbvr65fu" path="res://canvas_layer.gd" id="8_cegan"]
 [ext_resource type="Shader" uid="uid://ccbfteocv7uih" path="res://interface/shaders/city_select.gdshader" id="9_cegan"]
-[ext_resource type="PackedScene" uid="uid://c8ld7hgm7a13s" path="res://interface/game-over/game_over.tscn" id="10_dg77c"]
-[ext_resource type="PackedScene" uid="uid://d0x5ko5ta5ywa" path="res://interface/settings-menu/settings_menu.tscn" id="12_2cqfq"]
 [ext_resource type="PackedScene" uid="uid://bx8321n4ml48b" path="res://interface/notifications/notification.tscn" id="13_ycdy4"]
-[ext_resource type="PackedScene" uid="uid://dh4v2ojnbaycd" path="res://interface/UserProfile/user_profile.tscn" id="14_cegan"]
-[ext_resource type="Shader" uid="uid://bn3s5qm04k584" path="res://interface/shaders/invert_bandw.gdshader" id="16_cegan"]
-[ext_resource type="Texture2D" uid="uid://bkmw5db5sseu7" path="res://interface/icons/Sun.png" id="17_074og"]
 [ext_resource type="Shader" uid="uid://cyr5vroqxcfqj" path="res://interface/shaders/stars.gdshader" id="17_cegan"]
-[ext_resource type="Script" uid="uid://c0vgus7hmei72" path="res://interface/tweened_classes/tweened_button.gd" id="18_cegan"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_074og"]
 sky_top_color = Color(0.54137313, 0.6132393, 0.7092299, 1)
@@ -56,9 +49,6 @@ shader_parameter/color = Color(0.48, 0.48, 0.48, 1)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_qb46y"]
 
-[sub_resource type="SphereShape3D" id="SphereShape3D_cegan"]
-radius = 0.3
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_074og"]
 transparency = 4
 shading_mode = 2
@@ -67,6 +57,8 @@ albedo_color = Color(1, 1, 1, 0.14901961)
 [sub_resource type="SphereMesh" id="SphereMesh_pra6k"]
 radius = 0.3
 height = 0.6
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_qb46y"]
 
 [sub_resource type="Gradient" id="Gradient_ycdy4"]
 offsets = PackedFloat32Array(0, 0.16840278, 0.38368055, 0.5989583, 1)
@@ -78,9 +70,6 @@ width = 110
 fill = 1
 fill_from = Vector2(1, 0)
 fill_to = Vector2(0, 1)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_cegan"]
-shader = ExtResource("16_cegan")
 
 [sub_resource type="LabelSettings" id="LabelSettings_pra6k"]
 font_size = 12
@@ -101,16 +90,6 @@ transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 3
 material_override = SubResource("ShaderMaterial_getpj")
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_pra6k")
-
-[node name="Flair" type="MeshInstance3D" parent="." unique_id=145003327]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 3.1980326e-07, -7.316246)
-material_override = SubResource("ShaderMaterial_getpj")
-mesh = SubResource("PlaneMesh_pra6k")
-
-[node name="network" type="Node" parent="." unique_id=908616760]
-script = ExtResource("2_0xm2m")
-
-[node name="tick" type="Timer" parent="network" unique_id=436246217]
 
 [node name="MapCamera3D" type="Camera3D" parent="." unique_id=780697456]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1678543, 8.964888, 32.85363)
@@ -137,14 +116,6 @@ visible = false
 material_override = SubResource("ShaderMaterial_px57n")
 mesh = SubResource("PlaneMesh_qb46y")
 
-[node name="CircleSelect" type="ShapeCast3D" parent="InputManager" unique_id=187538216]
-unique_name_in_owner = true
-shape = SubResource("SphereShape3D_cegan")
-target_position = Vector3(0, 0, 0)
-collide_with_areas = true
-collide_with_bodies = false
-debug_shape_custom_color = Color(1, 0.06999999, 0.06999999, 1)
-
 [node name="CircleSelectVisual" type="MeshInstance3D" parent="InputManager" unique_id=288404618]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1028.4454, 0, 0)
@@ -152,12 +123,17 @@ material_override = SubResource("StandardMaterial3D_074og")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_pra6k")
 
+[node name="HoverSelect" type="Area3D" parent="InputManager" unique_id=1105733124]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InputManager/HoverSelect" unique_id=954557365]
+shape = SubResource("SphereShape3D_qb46y")
+
 [node name="InterfaceLayer" type="CanvasLayer" parent="." unique_id=913380866]
 script = ExtResource("8_cegan")
 
 [node name="Sunlight" type="TextureRect" parent="InterfaceLayer" unique_id=892958270]
 unique_name_in_owner = true
-modulate = Color(1, 1, 1, 0.43529412)
+modulate = Color(1, 1, 1, 0.7411765)
 texture_filter = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -166,31 +142,13 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = SubResource("GradientTexture2D_ycdy4")
 
-[node name="GameMenu" parent="InterfaceLayer" unique_id=1296059024 instance=ExtResource("5_272bh")]
-unique_name_in_owner = true
-visible = false
-
 [node name="MainMenu" parent="InterfaceLayer" unique_id=271386448 instance=ExtResource("4_1bvp3")]
 unique_name_in_owner = true
 mouse_filter = 1
 
-[node name="GameOver" parent="InterfaceLayer" unique_id=1875227503 instance=ExtResource("10_dg77c")]
-unique_name_in_owner = true
-visible = false
-
-[node name="UserProfile" parent="InterfaceLayer" unique_id=1125584943 instance=ExtResource("14_cegan")]
-unique_name_in_owner = true
-visible = false
-
 [node name="UpgradePopup" parent="InterfaceLayer" unique_id=642045077 instance=ExtResource("7_4c57u")]
 unique_name_in_owner = true
 visible = false
-
-[node name="SettingsMenu" parent="InterfaceLayer" unique_id=1130391688 instance=ExtResource("12_2cqfq")]
-unique_name_in_owner = true
-visible = false
-mouse_filter = 0
-mouse_force_pass_scroll_events = false
 
 [node name="Loading" type="Control" parent="InterfaceLayer" unique_id=116679730]
 unique_name_in_owner = true
@@ -229,6 +187,7 @@ mouse_filter = 2
 
 [node name="StatsUpdated" parent="InterfaceLayer/Notifications" unique_id=357134853 instance=ExtResource("13_ycdy4")]
 unique_name_in_owner = true
+visible = false
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -240,33 +199,20 @@ grow_vertical = 1
 title_text = "Stats Updated"
 content_text = "Your games score has been saved."
 
-[node name="SettingsButton" type="Button" parent="InterfaceLayer" unique_id=830066760]
+[node name="CantCreate" parent="InterfaceLayer/Notifications" unique_id=754323411 instance=ExtResource("13_ycdy4")]
 unique_name_in_owner = true
-z_index = 1
-material = SubResource("ShaderMaterial_cegan")
-custom_minimum_size = Vector2(50, 50)
-custom_maximum_size = Vector2(50, 50)
-anchors_preset = 3
+layout_mode = 1
+anchors_preset = 1
 anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -56.0
-offset_top = -56.0
-offset_right = -6.0
-offset_bottom = -6.0
+anchor_bottom = 0.0
+offset_left = -300.0
+offset_bottom = 100.0
 grow_horizontal = 0
-grow_vertical = 0
-size_flags_horizontal = 0
-size_flags_vertical = 8
-icon = ExtResource("17_074og")
-flat = true
-expand_icon = true
-script = ExtResource("18_cegan")
-metadata/_custom_type_script = "uid://c0vgus7hmei72"
+grow_vertical = 1
+title_text = "Lobby closed"
+content_text = "Lobby connection has closed."
 
 [node name="VersionLabel" type="Label" parent="InterfaceLayer" unique_id=1789000053]
-visible = false
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
@@ -277,3 +223,8 @@ offset_top = -22.0
 grow_horizontal = 0
 grow_vertical = 0
 label_settings = SubResource("LabelSettings_pra6k")
+
+[node name="network" type="Node" parent="." unique_id=908616760]
+script = ExtResource("2_0xm2m")
+
+[node name="tick" type="Timer" parent="network" unique_id=436246217]

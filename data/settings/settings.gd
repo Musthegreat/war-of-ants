@@ -36,5 +36,6 @@ static func obtain() -> Settings:
 	else:
 		var new_settings := Settings.new()
 		new_settings.resource_path = SETTINGS_PATH
+		new_settings.update_reseter = false
 		ResourceSaver.save(new_settings)
 		return new_settings

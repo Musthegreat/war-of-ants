@@ -47,7 +47,7 @@ func display_and_move_along_path(curr_team: String, curr_amount: int, curr_path_
 	scale = Vector3(circle_scale_amount, circle_scale_amount, circle_scale_amount)
 	
 	%Label3D.text = str(amount)
-	%Label3D.modulate = City.TEAM_COLORS[team]
+	#%Label3D.modulate = City.TEAM_COLORS[team]
 	
 	(%MeshInstance3D.material_override as StandardMaterial3D).albedo_color = Color(City.TEAM_COLORS[team], 0.5)
 	

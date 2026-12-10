@@ -2,7 +2,10 @@ extends Node
 class_name Network
 
 @onready var main: Main = $".."
+@onready var main_menu: MainMenu = %MainMenu
 @onready var tick: Timer = $tick
+@onready var city_manager: CityManager = $"../CityManager"
+@onready var road_manager: RoadManager = $"../RoadManager"
 
 var peer: MultiplayerPeer
 
@@ -18,8 +21,7 @@ func _ready() -> void:
 	Steam.join_requested.connect(
 		func(new_lobby_id: int, _steam_id: int):
 			print("join requested")
-			%GameMenu.show()
-			%MainMenu.hide()
+			main_menu.game_menu.show()
 			steam_join(new_lobby_id)
 			%Loading.show()
 	)
@@ -28,13 +30,12 @@ func _ready() -> void:
 	for arg in args.size():
 		if args[arg] == "+connect_lobby":
 			print("from close join request!")
-			%GameMenu.show()
-			%MainMenu.hide()
+			main_menu.game_menu.show()
 			steam_join(str_to_var(args[arg + 1]))
 			%Loading.show()
 	
 	multiplayer.peer_connected.connect(_joined_game)
-	multiplayer.peer_disconnected.connect(main.announce_loss.rpc)
+	multiplayer.peer_disconnected.connect(main._announce_loss.rpc)
 	
 	tick.timeout.connect(
 		func():
@@ -42,14 +43,13 @@ func _ready() -> void:
 				main.city_manager.city_tick()
 			if Variables.move_counter > 0:
 				Variables.move_counter -= 1
-				%GameMenu.update_move_count_bar()
+				main_menu.game_menu.update_move_count_bar()
 			Variables.game_time += 1
 	)
-	%GameMenu.game_started.connect(_start_game)
 
 func _joined_game(peer_id: int) -> void:
 	if multiplayer.is_server():
-		
+		print(peer_id)
 		# send new player the map
 		_sync_map_template.rpc_id(peer_id, Variables.game.map.cities)
 		
@@ -57,72 +57,121 @@ func _joined_game(peer_id: int) -> void:
 		if !Variables.game.is_game_running:
 			print("assigning new player to team")
 			if peer is SteamMultiplayerPeer:
-				Variables.game.assign_player_to_team(peer_id, peer.get_steam_id_for_peer_id(peer_id))
+				if !Variables.game.assign_player_to_team(peer_id, peer.get_steam_id_for_peer_id(peer_id)):
+					_add_spectator(peer_id)
 			else:
-				Variables.game.assign_player_to_team(peer_id, 0)
-			%GameMenu.show_start_game_button()
+				if !Variables.game.assign_player_to_team(peer_id, 0):
+					_add_spectator(peer_id)
 		else:
 			print("adding spectator")
-			if peer is SteamMultiplayerPeer:
-				Variables.game.spectators.append([peer_id, peer.get_steam_id_for_peer_id(peer_id)])
-			else:
-				Variables.game.spectators.append([peer_id, 0])
+			_add_spectator(peer_id)
+		
+		if peer is SteamMultiplayerPeer:
+			Variables.players_in_lobby.append([peer_id, peer.get_steam_id_for_peer_id(peer_id)])
+		else:
+			Variables.players_in_lobby.append([peer_id, 0])
 		
 		Variables.my_team = Variables.game.find_players_team(multiplayer.get_unique_id())
-		_sync_teams.rpc(Variables.game.players)
+		_sync_teams.rpc(Variables.game.players, Variables.game.spectators)
 		
 		print("synced teams")
 		
 		# check if the game can start
 		if Variables.game.check_for_players_required():
 			print("required players reached")
-			
-			main.city_manager.set_spawn_points()
-			
-			%GameMenu.update_player_board()
+			city_manager.set_spawn_points()
+			main_menu.game_menu.update_player_board()
+			main_menu.game_menu.show_start_game_button()
 
-func _start_game() -> void:
+func _add_spectator(peer_id: int) -> void:
+	if peer is SteamMultiplayerPeer:
+		Variables.game.spectators.append([peer_id, peer.get_steam_id_for_peer_id(peer_id)])
+	else:
+		Variables.game.spectators.append([peer_id, 0])
+
+func restart_game() -> void:
+	Steam.setLobbyData(lobby_id, "status", "Ongoing Match")
+	
+	city_manager.cleanup()
+	road_manager.cleanup()
+	
+	# resend the newest map
+	_sync_map_template.rpc(Variables.game.map.cities)
+	
+	# mix up teams
+	for player in Variables.players_in_lobby:
+		if !Variables.game.assign_player_to_team(player[0], player[1]):
+			Variables.game.spectators.append(player)
+	
+	# send teams
+	Variables.my_team = Variables.game.find_players_team(multiplayer.get_unique_id())
+	_sync_teams.rpc(Variables.game.players, Variables.game.spectators)
+	
+	# check if the game can start
+	if Variables.game.check_for_players_required():
+		print("required players reached")
+		city_manager.set_spawn_points()
+		main_menu.game_menu.update_player_board()
+		main_menu.game_menu.show_start_game_button()
+	
+	_restart_game_notification.rpc()
+
+func start_game() -> void:
 	Steam.setLobbyData(lobby_id, "status", "Ongoing Match")
 	_start_game_notification.rpc()
 
 @rpc("authority", "call_local", "reliable")
+func _restart_game_notification() -> void:
+	main_menu.game_menu.show()
+
+@rpc("authority", "call_local", "reliable")
 func _start_game_notification() -> void:
+	Variables.curr_game_state = Variables.GAME_STATES.GAME_STARTED
 	tick.start()
 	
 	Variables.game.is_game_running = true
 	
-	%GameMenu.change_team_color(Variables.my_team)
-	%GameMenu.start_game()
+	main_menu.game_menu.change_team_color(Variables.my_team)
+	main_menu.game_menu.start_game()
 
 @rpc("authority", "call_local", "reliable")
 func _end_game_notification(winner_id: int) -> void:
+	Variables.curr_game_state = Variables.GAME_STATES.GAME_OVER
+	tick.stop()
+	
 	main.update_stats(winner_id)
 	
-	%GameOver.show_with_stats(winner_id)
-	%GameMenu.hide()
+	main_menu.game_menu.cleanup()
+	main_menu.game_over.show_with_stats(winner_id)
+	
 	%UpgradePopup.hide()
 	
 	Variables.game = Game.new()
 	Variables.game_time = 0
 	
-	tick.stop()
+	Steam.setLobbyData(lobby_id, "status", "Waiting to start")
 
 @rpc("authority", "call_remote", "reliable")
-func _sync_teams(players: Dictionary) -> void:
+func _sync_teams(players: Dictionary, spectators: Array) -> void:
 	Variables.game.players = players
+	Variables.game.spectators = spectators
 	
 	Variables.my_team = Variables.game.find_players_team(multiplayer.get_unique_id())
 	
 	if Variables.game.check_for_players_required():
-		%GameMenu.update_status_to_ready()
-		%GameMenu.update_player_board()
+		main_menu.game_menu.update_status_to_ready()
+		main_menu.game_menu.update_player_board()
 
 @rpc("authority", "call_remote", "reliable")
 func _sync_map_template(cities: Array) -> void:
 	var new_map := Map.new()
 	new_map.cities = cities
 	Variables.game.map = new_map
-	main.build_map()
+	
+	city_manager.cleanup()
+	road_manager.cleanup()
+	
+	city_manager.build_map()
 	
 	%Loading.hide()
 
@@ -133,7 +182,8 @@ func host() -> void:
 	print(error_string(err))
 	
 	multiplayer.multiplayer_peer = peer
-	Variables.game.assign_player_to_team(1, Steam.getSteamID())
+	Variables.game.assign_player_to_team(1, 0)
+	Variables.players_in_lobby.append([1, 0])
 
 func join() -> void:
 	peer = ENetMultiplayerPeer.new()
@@ -192,6 +242,7 @@ func create_socket():
 	peer.create_host(0)
 	multiplayer.set_multiplayer_peer(peer)
 	Variables.game.assign_player_to_team(1, Steam.getSteamID())
+	Variables.players_in_lobby.append([1, Steam.getSteamID()])
 
 func connect_socket(steam_id: int):
 	print("connect_socket")
