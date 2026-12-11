@@ -29,7 +29,7 @@ func _on_leaderboard_find_result(leaderboard_handle: int, found: int) -> void:
 	
 	Variables.wins_leaderboard_handle = leaderboard_handle
 	
-	Steam.downloadLeaderboardEntries(0, 100, 0, leaderboard_handle)
+	Steam.downloadLeaderboardEntries(0, 100, Steam.LEADERBOARD_DATA_REQUEST_GLOBAL, leaderboard_handle)
 
 var leaderboard_wins_last: Array
 func _on_leaderboard_scores_downloaded(_message: String, _leaderboard_handle: int, leaderboard_entries: Array) -> void:

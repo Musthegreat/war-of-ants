@@ -28,6 +28,11 @@ func _travel_along_path(team: String, amount: int, path_id: int) -> void:
 	if active_paths[path_id].size() > 1:
 		city_1 = active_paths[path_id].pop_front()
 		city_2 = active_paths[path_id][0]
+		
+		var destination: City = city_manager.find_city(city_1)
+		if destination and destination.data.ownership != team:
+			city_manager.troops_arrived_at_city(team, amount, city_1)
+			return
 	elif active_paths[path_id].size() == 1:
 		city_manager.troops_arrived_at_city(team, amount, active_paths[path_id][0])
 		return
